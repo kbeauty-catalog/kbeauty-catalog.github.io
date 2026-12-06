@@ -179,4 +179,19 @@ tools/              데이터 재생성 스크립트 (아래 참고)
   - 공급가·MOQ·바코드·브랜드 홈페이지 링크, 리뷰 출처명·별점·리뷰 수 금지는 변함없다.
 - 화면 추가 1건: 브랜드 소개 카드 아래에 "Brand and product descriptions, including test results and functional claims, are as published by the brand." 한 줄(`.bp-src`). 주장의 주체가 브랜드임을 밝히는 문구다. 빼려면 `index.html`의 `renderPanel()`에서 `bp-src` 줄을 지운다.
 - 확인이 덜 된 것: 끄레뷰는 조사 신뢰도 낮음(브랜드사 소개서로 확인 필요). `strengths_kr`에 "(브랜드 주장)" 표시가 있는 항목(샤르드 임상 5종, 닥터엘시아 345 성분 조합, 끄레뷰 이중 기능성, 피토스 P1P)은 브랜드사 확인 전이다.
-- 게시: 아직 안 함. 공개 주소와의 차이는 위 한 줄뿐이다.
+- 게시(2026-11-12, 대표 승인 "저장하고 게시"): 공개 저장소 커밋 `0cb9dcb`(직전 `153f4df`). 페이지 빌드 성공, 공개 주소에서 샤르드 카드의 원래 문구와 안내 한 줄 표시 확인, `handoff/` 경로는 404, KERI·SIHACNC 주소 200. 되돌리기: 공개 저장소에서 `git revert 0cb9dcb`.
+
+## Supabase 원장 + 두 대표 관리 화면 (2026-12-01, Claude Code)
+대표 지시: "양 대표와 같이 데이터를 올리고, 우리 둘은 공급가를 보고, 바이어는 별도 주소로 브로셔만 보게. Supabase 별도 프로젝트로." 시하 ERP와 같은 방식(Supabase 원장 + RLS + 로컬 PGlite 시험)으로, ERP와는 **다른 프로젝트**(`kbeauty-catalog`)로 만든다.
+- **지금 상태: 만들고 로컬 시험까지 끝, 대표 가입 대기.** 가입 순서는 `backend/가입안내_Supabase_261201.md`. 가입 전까지 공개 브로셔는 예전처럼 `data/catalog.json`으로 열린다(`config.js`가 비어 있음).
+- 구조와 파일: `backend/README.md`. 공개 표(brands·products·images·site_meta)와 두 대표 전용 표(product_trade 공급가·MOQ·바코드, brand_trade 거래 조건, uploads 자료함)를 나눴다. 바이어 화면은 `catalog_public()` 하나만 부르고 거기엔 공급가가 오지 않는다(권한으로 막힘).
+- 화면: 바이어 브로셔 `index.html`(+ `catalog-db.js`, `config.js`, 원장 실패 시 `data/catalog.json`), 두 대표 관리 화면 `admin/`(+ `admin/admin-db.js`, `vendor/supabase-js`). 관리 화면은 웹·개발실(frontend-developer)이 만들었다.
+- 공급가: 원본 가격표 889행 중 876개 제품 전부에 붙음(13행은 단종 등으로 카탈로그에 없음). `backend/export_trade.py`가 처음 카탈로그 만든 규칙 그대로 맞춘다. 결과 `trade_seed.json`은 드라이브 밖 `~/로컬작업_비동기/kbeauty-backend/seed/`에만 둔다.
+- 시험: 권한 56/56(`test/rls_test.mjs`), 이전·스크립트 18/18(`test/migrate_test.mjs`, 원장에서 받은 카탈로그가 지금 공개본과 내용·순서·사진 바이트까지 같음), 화면 32/32(`test/ui_test.mjs`, 실제 크롬). 실제 Supabase 로그인·저장소 권한은 가입 후 확인.
+- **배포 규칙 바뀜**: 공개 저장소로 복사할 때 `rsync -a --delete --exclude=.git --exclude=handoff --exclude=backend`. `backend/`(스키마·스크립트·가입 안내)는 공개 저장소에 올리지 않는다. `admin/`·`vendor/`·`config.js`·`catalog-db.js`는 올라간다(관리 화면은 로그인 + DB 권한으로 보호, anon 키는 공개해도 되는 키).
+- 운영(양 대표가 새 브랜드를 올리면): 관리 화면 「자료 올리기」 → `node backend/fetch_inbox.mjs` → 기존 규칙으로 정리 → 새 것만 담은 seed로 `import_seed.mjs`(제품은 꺼진 채) → `fetch_inbox.mjs --done <id> --result "…"` → 두 대표가 관리 화면에서 켬. 전체 seed를 다시 넣으면 관리 화면에서 고친 내용을 덮어쓰니 하지 않는다.
+- 카테고리는 관리 화면에서 `site_meta.catOrder` 목록 안에서만 고른다(그룹은 자동). 새 카테고리를 만들 때는 `tools/enrich.py` 규칙과 `catOrder`를 같이 고친다.
+- (2026-12-01 추가) 관리 화면에 「비밀번호 바꾸기」(본인 임시 비밀번호 변경, 10자 이상). 게시는 `bash backend/deploy.sh`(미리 보기) → 대표 승인 후 `bash backend/deploy.sh --push "메시지"`. 이 스크립트가 backend·handoff를 빼고, 공개 파일에 거래 칸·비밀 키가 있으면 멈춘다. 양 대표에게 보낼 사용 안내는 `backend/양정훈대표_사용안내.md`. 화면 시험 36/36.
+- 2026-12-02 주소 옮기기 준비: 대표가 "무료 이름 먼저"를 고름 → GitHub 조직 `<조직>.github.io`로 옮길 스크립트 `backend/move_site.sh`(미리 보기 / `--go`)와 예전 주소 안내 페이지 `backend/redirect/index.html`, `deploy.sh`는 `backend/deploy_target.txt`를 따름. 대표가 조직을 만들면 실행. 절차는 `backend/README.md` 끝
+- 2026-12-02 주소 옮김 완료: https://kbeauty-catalog.github.io/ (조직 `kbeauty-catalog`, 저장소 `kbeauty-catalog.github.io`). 예전 주소는 `rigeltop-byte/kbeauty-catalog` 안내 저장소가 같은 자리로 넘김. 게시는 `bash backend/deploy.sh`(대상은 `backend/deploy_target.txt`)
+- 2026-12-06 엑셀 올리기 표준(KB-UPLOAD-1): 대표 지시 "내가 입력하나 그 친구가 입력하나 같은 결과가 사이트에 반영되도록". 관리 화면 「자료 올리기 → 엑셀로 한 번에 올리기」(빈 양식·브랜드 목록 내려받기 → 검사 미리 보기 → 오류 0일 때만 반영 → 「올린 자료」에 파일·결과 기록). 규칙은 `admin/intake.js` 한 곳(관리 화면과 `backend/intake_check.mjs`가 같이 씀). 기준 문서 `backend/엑셀_올리기_기준.md`. 비공개 칸 추가: product_trade.img_url, brand_trade.site_url(`schema.sql`, 다시 실행해도 됨). 원본 가격표는 「원본 자료 올리기」 → Claude가 양식으로 옮겨 같은 규칙으로 반영. 검사·반영 직전에 원장을 다시 받아 계산(검사 뒤 원장이 바뀌면 다시 보여 주고 멈춤). 「전체 목록」은 공개 제품 절반 넘게(5개 이상) 내려가거나 제품 줄이 없으면 오류. 시험: 엑셀 규칙 42/42, 권한 63/63, 이전 21/21, 화면 47/47(code-reviewer 지적 반영)

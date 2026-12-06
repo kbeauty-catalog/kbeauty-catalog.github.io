@@ -634,6 +634,8 @@ footer .fm { font-family: var(--serif); font-size: 16px; color: var(--ink); }
 </aside>
 <div class="toast" id="toast" hidden></div>
 
+<script src="config.js"></script>
+<script src="catalog-db.js"></script>
 <script>
 (function () {
   const $ = (s) => document.querySelector(s);
@@ -1103,12 +1105,17 @@ footer .fm { font-family: var(--serif); font-size: 16px; color: var(--ink); }
     catch (err) { out.hidden = false; out.focus(); out.select(); toast('Select the text below and copy it.'); }
   });
 
+  // 원장에서 온 값은 HTML 속성(src, data-*)에 들어가므로 모양을 한 번 더 확인한다
+  const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/, SAFE_IMG = /^((https:\/\/[a-z0-9-]+\.supabase\.co|http:\/\/127\.0\.0\.1:\d+)\/storage\/v1\/object\/public\/catalog-images\/[A-Za-z0-9._-]+|data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/=]+)$/;
   function boot(d) {
+    d.images = Object.fromEntries(Object.entries(d.images || {}).filter(([, v]) => SAFE_IMG.test(String(v))));
+    d.brands = (d.brands || []).filter((b) => SAFE_ID.test(String(b.id)));
+    d.products = (d.products || []).filter((p) => SAFE_ID.test(String(p.b)) && (p.id == null || SAFE_ID.test(String(p.id))));
     DATA = d; IMG = d.images; SCALES = d.scales || {}; ING = Object.fromEntries(d.ingredients || []);
     d.brands.forEach((b) => { BRANDS[b.id] = b; });
     d.byId = {};
     d.products.forEach((p, i) => {
-      p.id = p.b + '-' + i;
+      p.id = p.id || (p.b + '-' + i);   // 원장에서 오면 고정 id, 예전 파일이면 순번
       p.nn = prettify(p.n);
       p._s = (p.n + ' ' + p.k + ' ' + p.c + ' ' + (p.g || '') + ' ' + p.l + ' ' + BRANDS[p.b].name + ' ' + BRANDS[p.b].kr + ' ' + (p.tg || []).map((k) => ING[k] || '').join(' ')).toLowerCase();
       d.byId[p.id] = p;
@@ -1128,7 +1135,7 @@ footer .fm { font-family: var(--serif); font-size: 16px; color: var(--ink); }
     buildStrip(); renderAll(); syncInq();
   }
 
-  fetch('data/catalog.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(boot).catch(() => {
+  (window.KBCatalog ? window.KBCatalog.load() : fetch('data/catalog.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(boot).catch(() => {
     $('#count').textContent = 'The catalog could not load. Refresh the page to try again.';
   });
 })();

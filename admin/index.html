@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co; img-src 'self' data: blob: https://*.supabase.co; base-uri 'self'; form-action 'self'">
+<title>K-Beauty 카탈로그 관리</title>
+<style>
+:root{--bg:#f8f6f3;--surface:#fff;--well:#f1eeea;--ink:#1d1b1a;--ink2:#3d3936;--muted:#76706b;--faint:#a39c96;--line:#e7e2dc;--line2:#d6d0c9;--accent:#b64a62;--accent-soft:#f7e7eb;--ok:#2d7a57;--ok-soft:#e4f2ea;--warn:#fbf1e0;--sans:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+h1{font-size:16px;margin:0}
+h2{font-size:15px;margin:0 0 10px}
+.btn{border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:6px 14px}
+.btn:hover{background:var(--well)}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.pri:hover{background:#000}
+.btn.sm{padding:3px 10px;font-size:12px}
+.btn[disabled]{opacity:.5;cursor:default}
+.field{display:block;margin:0 0 10px}
+.field>span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line2);border-radius:8px;padding:7px 9px;background:#fff}
+.field textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#login,#notconf,#noauth{max-width:360px;margin:12vh auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px}
+#notconf{max-width:480px}
+dialog#pwdlg{border:1px solid var(--line);border-radius:16px;padding:22px;max-width:360px;width:calc(100% - 32px)}
+dialog#pwdlg::backdrop{background:rgba(29,27,26,.35)}
+#lg-msg{color:var(--accent);min-height:1.4em;margin:6px 0}
+header.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 20px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header.top .sp{flex:1}
+#sync{color:var(--muted);font-size:13px}
+#publink{color:var(--accent);text-decoration:none;font-size:13px}
+#publink:hover{text-decoration:underline}
+nav.tabs{display:flex;gap:6px;padding:12px 20px 0}
+nav.tabs button{border:1px solid var(--line2);background:var(--well);border-radius:999px;padding:6px 16px}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{padding:12px 20px 60px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.bar input,.bar select{border:1px solid var(--line2);border-radius:999px;padding:6px 12px;background:#fff}
+#q{min-width:220px}
+#pcount{color:var(--muted);font-size:13px;margin-left:auto}
+.tw{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th{position:sticky;top:0;background:var(--well);text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:7px 8px;white-space:nowrap}
+td{padding:5px 8px;border-top:1px solid var(--line);vertical-align:middle}
+tr.off td{background:#faf8f6;color:var(--muted)}
+tr.off .thumb{opacity:.5}
+td input[type=number],td input.moq{width:84px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:#fff}
+td input.moq{width:110px}
+td select.cur{border:1px solid var(--line);border-radius:6px;padding:4px;background:#fff}
+.thumb{width:40px;height:40px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;display:block}
+.thumb.none{background:var(--well)}
+.namebtn{background:none;border:0;padding:0;text-align:left;color:var(--ink)}
+.namebtn:hover b{text-decoration:underline}
+.namebtn small{display:block;color:var(--muted)}
+.pill{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;background:var(--accent-soft);color:var(--accent);margin-left:6px;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
+#pmore{display:block;margin:12px auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:480px;max-width:100%;background:var(--surface);border-left:1px solid var(--line2);box-shadow:-10px 0 40px rgba(29,27,26,.16);overflow-y:auto;z-index:20;padding:18px 20px 90px}
+.drawer h2{font-size:16px}
+.sec{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.sec>h3{margin:0 0 10px;font-size:13px}
+.sec.priv{background:var(--warn);border-color:#eadcc0}
+.dfoot{position:fixed;bottom:0;right:0;width:480px;max-width:100%;background:var(--surface);border-top:1px solid var(--line);padding:10px 20px;display:flex;gap:8px;justify-content:flex-end;z-index:21}
+.pv{width:96px;height:96px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff;display:block;margin-bottom:6px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 18px;border-radius:999px;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.show{opacity:1}
+#toast.err{background:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2 small{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
+#xl-result{margin:10px 0;font-size:13px}
+#xl-result .sum{font-weight:600;margin-bottom:6px}
+#xl-result table{width:100%;border-collapse:collapse;margin:6px 0}
+#xl-result td,#xl-result th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+#xl-result .bad{color:var(--accent)}
+#xl-result details{margin:6px 0}
+#xl-result summary{cursor:pointer;color:var(--ink2)}
+#xl-result .sec-v{background:var(--warn);border-radius:4px;padding:0 3px}
+.secret-note{background:var(--warn);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--ink2)}
+.hint{color:var(--muted);font-size:12px}
+.up{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);margin-bottom:10px}
+.up .meta{color:var(--muted);font-size:12px}
+.up .files{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.up select{border:1px solid var(--line2);border-radius:8px;padding:4px 8px}
+@media(max-width:760px){header.top,main,nav.tabs{padding-left:12px;padding-right:12px}.drawer,.dfoot{width:100%}.row2{grid-template-columns:1fr}#q{min-width:0;flex:1}}
+</style>
+</head>
+<body>
+
+<section id="notconf" hidden><p>원장이 아직 연결되지 않았습니다. config.js에 Supabase 주소와 공개 키를 넣으면 열립니다.</p></section>
+
+<section id="login" hidden>
+  <h1>카탈로그 관리 로그인</h1>
+  <p class="hint">두 대표 계정으로만 들어올 수 있습니다.</p>
+  <label class="field"><span>이메일</span><input id="lg-email" type="email" autocomplete="username"></label>
+  <label class="field"><span>비밀번호</span><input id="lg-pw" type="password" autocomplete="current-password"></label>
+  <div id="lg-msg" role="alert"></div>
+  <button id="lg-go" class="btn pri" type="button">로그인</button>
+</section>
+
+<section id="noauth" hidden>
+  <p>이 계정은 권한이 없습니다</p>
+  <button id="noauth-out" class="btn" type="button">로그아웃</button>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <h1>K-Beauty 카탈로그 관리</h1>
+    <span id="sync"></span>
+    <span class="sp"></span>
+    <a id="publink" href="../" target="_blank" rel="noopener">바이어용 브로셔 열기</a>
+    <span id="who"></span>
+    <button id="pwbtn" class="btn sm" type="button">비밀번호 바꾸기</button>
+    <button id="logout" class="btn sm" type="button">로그아웃</button>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="products" aria-selected="true" type="button">제품</button>
+    <button role="tab" data-tab="brands" aria-selected="false" type="button">브랜드</button>
+    <button role="tab" data-tab="uploads" aria-selected="false" type="button">자료 올리기</button>
+  </nav>
+  <main>
+    <div id="tab-products" role="tabpanel">
+      <div class="bar">
+        <label><span class="hint">검색 </span><input id="q" type="search" placeholder="제품명·브랜드·라인"></label>
+        <label><span class="hint">브랜드 </span><select id="fbrand"></select></label>
+        <label><span class="hint">공개 </span><select id="fpub"><option value="all">전체</option><option value="on">공개</option><option value="off">비공개</option></select></label>
+        <button id="new-product" class="btn pri" type="button">+ 새 제품</button>
+        <span id="pcount" role="status"></span>
+      </div>
+      <div class="tw"><table id="ptable">
+        <thead><tr><th>사진</th><th>브랜드</th><th>제품명</th><th>용량</th><th>MSRP($)</th><th>공급가</th><th>마진</th><th>MOQ</th><th>공개</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <button id="pmore" class="btn" type="button" hidden>더 보기</button>
+    </div>
+
+    <div id="tab-brands" role="tabpanel" hidden>
+      <div class="bar"><button id="new-brand" class="btn pri" type="button">+ 새 브랜드</button>
+        <span class="hint">브랜드를 끄면 바이어 화면에서 그 브랜드가 사라집니다.</span></div>
+      <div class="tw"><table id="btable" style="min-width:760px">
+        <thead><tr><th>사진</th><th>브랜드</th><th>공개 제품 / 전체</th><th>브랜드 공개</th><th>제품 일괄</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+
+    <div id="tab-uploads" role="tabpanel" hidden>
+      <div class="card" id="xl-card">
+        <h2>엑셀로 한 번에 올리기<small>양식 KB-UPLOAD-1 · 같은 파일이면 누가 올려도 결과가 같습니다</small></h2>
+        <div class="bar">
+          <button id="xl-tpl" class="btn" type="button">빈 양식 내려받기</button>
+          <label><span class="hint">브랜드 </span><select id="xl-brand" aria-label="내려받을 브랜드"></select></label>
+          <button id="xl-export" class="btn" type="button">이 브랜드 목록 내려받기</button>
+        </div>
+        <p class="secret-note">내려받은 목록과 채운 양식에는 공급가가 들어 있습니다. 두 대표 사이에서만 주고받고 바이어에게 보내지 마세요.</p>
+        <label class="field"><span>채운 양식 파일 (.xlsx 또는 .csv)</span><input id="xl-file" type="file" accept=".xlsx,.csv"></label>
+        <div id="xl-result" role="status" hidden></div>
+        <button id="xl-apply" class="btn pri" type="button" hidden>반영하기</button>
+        <p class="hint">파일을 고르면 먼저 검사만 합니다. 오류가 0개일 때만 반영할 수 있습니다. 새 제품은 비공개로 들어가고, 반영한 파일은 아래 「올린 자료」에 남습니다. 작성 기준은 양식의 「작성 기준」 시트에 있습니다.</p>
+      </div>
+      <div class="card">
+        <h2>원본 자료 올리기<small>브랜드에서 받은 가격표·PDF·사진을 그대로</small></h2>
+        <label class="field"><span>브랜드 이름 (새 브랜드면 이름 그대로)</span><input id="up-brand" type="text"></label>
+        <label class="field"><span>메모</span><textarea id="up-note"></textarea></label>
+        <label class="field"><span>파일 (xlsx · csv · pdf · 이미지 · zip, 여러 개 가능)</span><input id="up-files" type="file" multiple accept=".xlsx,.xls,.csv,.pdf,.zip,image/*"></label>
+        <button id="up-go" class="btn pri" type="button">올리기</button>
+        <p class="hint">양식으로 옮기기 어려운 원본은 여기에 올려 주세요. Claude가 같은 양식(KB-UPLOAD-1)으로 옮긴 뒤 위의 「엑셀로 한 번에 올리기」와 같은 규칙으로 반영합니다. 새 제품은 비공개로 들어가니 확인 후 공개로 켜 주세요.</p>
+      </div>
+      <h2>올린 자료</h2>
+      <div id="uplist"></div>
+    </div>
+  </main>
+
+  <aside id="panel" class="drawer" role="dialog" aria-labelledby="pf-title" hidden>
+    <h2 id="pf-title">제품</h2>
+    <div class="sec"><h3>바이어에게 보이는 정보</h3>
+      <label class="field"><span>브랜드</span><select id="pf-brand"></select></label>
+      <label class="field"><span>영문 제품명</span><input id="pf-n" type="text"></label>
+      <label class="field"><span>한글 제품명</span><input id="pf-k" type="text"></label>
+      <div class="row2">
+        <label class="field"><span>용량</span><input id="pf-v" type="text"></label>
+        <label class="field"><span>MSRP (USD)</span><input id="pf-p" type="number" step="0.01" min="0"></label>
+      </div>
+      <div class="row2">
+        <label class="field"><span>카테고리</span><select id="pf-c"></select></label>
+        <label class="field"><span>제품 라인</span><input id="pf-l" type="text"></label>
+      </div>
+      <label class="field" style="display:flex;gap:8px;align-items:center"><input id="pf-pub" type="checkbox"><span style="margin:0;color:var(--ink)">바이어에게 공개</span></label>
+      <div><span class="hint">제품 사진</span>
+        <img id="pf-prev" class="pv" alt="제품 사진 미리보기" hidden>
+        <input id="pf-img" type="file" accept="image/*" aria-label="제품 사진 파일">
+      </div>
+    </div>
+    <div class="sec priv"><h3><span aria-hidden="true">🔒</span> 거래 정보 (두 대표만)</h3>
+      <div class="row2">
+        <label class="field"><span>공급가</span><input id="pf-supply" type="number" step="0.01" min="0"></label>
+        <label class="field"><span>통화</span><select id="pf-cur"><option>USD</option><option>KRW</option></select></label>
+      </div>
+      <label class="field"><span>MOQ</span><input id="pf-moq" type="text"></label>
+      <label class="field"><span>바코드</span><input id="pf-barcode" type="text"></label>
+      <label class="field"><span>메모</span><textarea id="pf-memo"></textarea></label>
+    </div>
+    <div class="dfoot"><button id="pf-close" class="btn" type="button">닫기</button><button id="pf-save" class="btn pri" type="button">저장</button></div>
+  </aside>
+
+  <aside id="bpanel" class="drawer" role="dialog" aria-labelledby="bf-title" hidden>
+    <h2 id="bf-title">브랜드</h2>
+    <div class="sec"><h3>바이어에게 보이는 정보</h3>
+      <label class="field"><span>브랜드 ID (새 브랜드만 · 영문 소문자/숫자/-/_)</span><input id="bf-id" type="text" placeholder="newbrand"></label>
+      <div class="row2">
+        <label class="field"><span>이름 (영문)</span><input id="bf-name" type="text"></label>
+        <label class="field"><span>이름 (한글)</span><input id="bf-kr" type="text"></label>
+      </div>
+      <label class="field"><span>한 줄 소개</span><input id="bf-tagline" type="text"></label>
+      <label class="field"><span>소개글</span><textarea id="bf-desc"></textarea></label>
+      <label class="field"><span>강점 1</span><input id="bf-str1" type="text"></label>
+      <label class="field"><span>강점 2</span><input id="bf-str2" type="text"></label>
+      <label class="field"><span>강점 3</span><input id="bf-str3" type="text"></label>
+      <label class="field"><span>주력 분야</span><input id="bf-focus" type="text"></label>
+      <label class="field"><span>판매 제한 안내</span><textarea id="bf-note"></textarea></label>
+      <label class="field"><span>카테고리 (쉼표로 구분)</span><input id="bf-cats" type="text"></label>
+      <div><span class="hint">대표 사진</span>
+        <img id="bf-prev" class="pv" alt="브랜드 사진 미리보기" hidden>
+        <input id="bf-thumb" type="file" accept="image/*" aria-label="브랜드 사진 파일">
+      </div>
+    </div>
+    <div class="sec priv"><h3><span aria-hidden="true">🔒</span> 거래 조건 (두 대표만)</h3>
+      <label class="field"><span>거래 조건</span><textarea id="bf-terms"></textarea></label>
+      <label class="field"><span>메모</span><textarea id="bf-memo"></textarea></label>
+    </div>
+    <div class="dfoot"><button id="bf-close" class="btn" type="button">닫기</button><button id="bf-save" class="btn pri" type="button">저장</button></div>
+  </aside>
+</div>
+
+<dialog id="pwdlg" aria-labelledby="pwdlg-t">
+  <form method="dialog" id="pwform" novalidate>
+    <h2 id="pwdlg-t">비밀번호 바꾸기</h2>
+    <label class="field"><span>새 비밀번호 (10자 이상)</span><input id="pw-new" type="password" autocomplete="new-password" minlength="10" required></label>
+    <label class="field"><span>한 번 더</span><input id="pw-new2" type="password" autocomplete="new-password" minlength="10" required></label>
+    <p id="pw-msg" class="hint" role="alert"></p>
+    <div class="bar"><button id="pw-save" class="btn pri" type="submit">바꾸기</button><button id="pw-cancel" class="btn" type="button">닫기</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="../config.js"></script>
+<script src="admin-db.js"></script>
+<script src="intake.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  var S = { be: null, user: null, prof: null, brands: [], products: [], imgs: {}, meta: {}, trade: {}, btrade: {}, uploads: [], shown: 150, editId: null, editBrand: null, isNew: false, busy: false };
+  var ERR = {
+    login_failed: '이메일 또는 비밀번호가 맞지 않습니다',
+    trade_blocked: '공급가·MOQ·바코드는 거래 정보 칸에만 넣을 수 있습니다',
+    pii_blocked: '개인정보(전화·계좌·주민번호 등)는 적을 수 없습니다',
+    permission_denied: '권한이 없습니다',
+    auth_expired: '다시 로그인해 주세요',
+    weak_password: '비밀번호가 너무 쉽습니다. 더 길게 적어 주세요'
+  };
+
+  /* ---------- 공통 ---------- */
+  var tt;
+  function toast(msg, isErr) {
+    var t = $('#toast'); t.textContent = msg; t.className = 'show' + (isErr ? ' err' : '');
+    clearTimeout(tt); tt = setTimeout(function () { t.className = ''; }, isErr ? 5000 : 2200);
+  }
+  function fail(e) {
+    var c = e && e.code;
+    toast(ERR[c] || ('저장하지 못했습니다: ' + ((e && e.message) || e)), true);
+  }
+  function num(v) { if (v === '' || v == null) return null; var n = Number(v); return isFinite(n) ? n : null; }
+  function txt(v) { v = String(v == null ? '' : v).trim(); return v === '' ? null : v; }
+  function D(row) { return (row && row.data) || {}; }
+  function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function brandName(id) { var b = byId(S.brands, id); return b ? (D(b).name || id) : id; }
+  function imgUrl(key) { var p = key && S.imgs[key]; return p ? S.be.imageUrl(p) : ''; }
+  function thumbHtml(key) { var u = imgUrl(key); return u ? '<img class="thumb" alt="" loading="lazy" src="' + esc(u) + '">' : '<span class="thumb none"></span>'; }
+  function setHidden(el, h) { if (h) el.setAttribute('hidden', ''); else el.removeAttribute('hidden'); }
+
+  function indexAll(d) {
+    S.brands = d[0]; S.products = d[1];
+    S.imgs = {}; d[2].forEach(function (r) { S.imgs[r.key] = r.path; });
+    S.meta = {}; d[3].forEach(function (r) { S.meta[r.key] = r.value; });
+    S.trade = {}; d[4].forEach(function (r) { S.trade[r.product_id] = r; });
+    S.btrade = {}; d[5].forEach(function (r) { S.btrade[r.brand_id] = r; });
+    S.uploads = d[6];
+    S.brands.sort(function (a, b) { return (a.sort || 0) - (b.sort || 0) || a.id.localeCompare(b.id); });
+    S.products.sort(function (a, b) { return a.brand_id === b.brand_id ? (a.sort || 0) - (b.sort || 0) : 0; });
+  }
+  function catList() { var c = S.meta.catOrder; return Array.isArray(c) ? c : []; }
+  function groupOf(cat) {
+    var cnt = {}, best = null, bn = 0;
+    S.products.forEach(function (p) { var d = D(p); if (d.c === cat && d.g) { cnt[d.g] = (cnt[d.g] || 0) + 1; if (cnt[d.g] > bn) { bn = cnt[d.g]; best = d.g; } } });
+    return best;
+  }
+  function renderSync() {
+    var n = 0; Object.keys(S.trade).forEach(function (k) { if (S.trade[k].supply != null) n++; });
+    $('#sync').textContent = '브랜드 ' + S.brands.length + ' · 제품 ' + S.products.length + ' · 공급가 ' + n;
+  }
+  function marginText(p) {
+    var t = S.trade[p.id], m = D(p).p;
+    if (!t || t.currency !== 'USD' || t.supply == null || m == null || !(Number(m) > 0)) return '–';
+    return Math.round((Number(m) - Number(t.supply)) / Number(m) * 100) + '%';
+  }
+
+  /* ---------- 로그인 ---------- */
+  function showLogin(msg) { setHidden($('#app'), true); setHidden($('#noauth'), true); setHidden($('#login'), false); $('#lg-msg').textContent = msg || ''; }
+  function doLogin() {
+    var b = $('#lg-go'); b.disabled = true; $('#lg-msg').textContent = '';
+    S.be.signIn($('#lg-email').value.trim(), $('#lg-pw').value).then(enter).catch(function (e) {
+      $('#lg-msg').textContent = ERR[e && e.code] || ('로그인하지 못했습니다: ' + ((e && e.message) || e));
+    }).then(function () { b.disabled = false; });
+  }
+  function enter(user) {
+    S.user = user;
+    return S.be.profile(user.id).then(function (p) {
+      S.prof = p; setHidden($('#login'), true);
+      if (!p || p.active === false) { setHidden($('#noauth'), false); return; }
+      return Promise.all(KBDB.TABLES.map(function (t) { return S.be.list(t); })).then(function (d) {
+        indexAll(d); $('#who').textContent = p.name || user.email;
+        setHidden($('#app'), false); renderAll();
+      });
+    });
+  }
+  function logout() { S.be.signOut().then(function () { closePanels(); showLogin(''); $('#lg-pw').value = ''; }); }
+
+  /* ---------- 탭 ---------- */
+  function selectTab(name) {
+    $$('nav.tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'); });
+    ['products', 'brands', 'uploads'].forEach(function (t) { setHidden($('#tab-' + t), t !== name); });
+  }
+  function renderAll() { renderSync(); fillBrandFilter(); fillXlBrands(); renderProducts(); renderBrands(); renderUploads(); }
+
+  /* ---------- 제품 표 ---------- */
+  function fillBrandFilter() {
+    var cur = $('#fbrand').value;
+    $('#fbrand').innerHTML = '<option value="">전체</option>' + S.brands.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(D(b).name || b.id) + '</option>'; }).join('');
+    $('#fbrand').value = cur;
+  }
+  function filtered() {
+    var q = $('#q').value.trim().toLowerCase(), fb = $('#fbrand').value, fp = $('#fpub').value;
+    return S.products.filter(function (p) {
+      if (fb && p.brand_id !== fb) return false;
+      if (fp === 'on' && !p.published) return false;
+      if (fp === 'off' && p.published) return false;
+      if (q) { var d = D(p); var hay = [d.n, d.k, d.l, brandName(p.brand_id)].join(' ').toLowerCase(); if (hay.indexOf(q) < 0) return false; }
+      return true;
+    });
+  }
+  function rowHtml(p) {
+    var d = D(p), t = S.trade[p.id] || {};
+    return '<tr data-id="' + esc(p.id) + '"' + (p.published ? '' : ' class="off"') + '>' +
+      '<td>' + thumbHtml(d.i) + '</td>' +
+      '<td>' + esc(brandName(p.brand_id)) + '</td>' +
+      '<td><button class="namebtn" data-act="edit" type="button"><b>' + esc(d.n || '(이름 없음)') + '</b><small>' + esc(d.k || '') + '</small></button>' + (p.published ? '' : '<span class="pill">비공개</span>') + '</td>' +
+      '<td>' + esc(d.v || '') + '</td>' +
+      '<td><input class="msrp" type="number" step="0.01" min="0" aria-label="MSRP" value="' + esc(d.p == null ? '' : d.p) + '"></td>' +
+      '<td><input class="supply" type="number" step="0.01" min="0" aria-label="공급가" value="' + esc(t.supply == null ? '' : t.supply) + '"> ' +
+        '<select class="cur" aria-label="통화"><option' + (t.currency === 'KRW' ? '' : ' selected') + '>USD</option><option' + (t.currency === 'KRW' ? ' selected' : '') + '>KRW</option></select></td>' +
+      '<td class="margin">' + marginText(p) + '</td>' +
+      '<td><input class="moq" type="text" aria-label="MOQ" value="' + esc(t.moq || '') + '"></td>' +
+      '<td><input class="pub" type="checkbox" aria-label="공개"' + (p.published ? ' checked' : '') + '></td></tr>';
+  }
+  function renderProducts() {
+    var f = filtered(), part = f.slice(0, S.shown);
+    $('#ptable tbody').innerHTML = part.map(rowHtml).join('');
+    $('#pcount').textContent = '표시 ' + part.length + ' / 전체 ' + S.products.length;
+    setHidden($('#pmore'), f.length <= S.shown);
+  }
+  function refreshRow(id) {
+    var p = byId(S.products, id), tr = $('#ptable tr[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    if (tr && p) { var m = $('td.margin', tr); if (m) m.textContent = marginText(p); }
+    renderSync();
+  }
+  function tradeRow(id, patch) {
+    var t = S.trade[id] || {};
+    var row = { product_id: id, supply: t.supply == null ? null : t.supply, currency: t.currency || 'USD', moq: t.moq || null, barcode: t.barcode || null, memo: t.memo || null };
+    Object.keys(patch).forEach(function (k) { row[k] = patch[k]; });
+    return row;
+  }
+  // 바뀐 칸만 보낸다: 두 대표가 동시에 고쳐도 상대가 고친 다른 칸을 옛 값으로 되돌리지 않게
+  function saveTrade(id, patch) {
+    if (S.trade[id]) return S.be.update('product_trade', { product_id: id }, patch).then(function (rows) { S.trade[id] = (rows && rows[0]) || tradeRow(id, patch); });
+    return S.be.insert('product_trade', tradeRow(id, patch)).then(function (r) { S.trade[id] = r || tradeRow(id, patch); });
+  }
+  function onTableChange(e) {
+    var tr = e.target.closest('tr[data-id]'); if (!tr) return;
+    var id = tr.dataset.id, p = byId(S.products, id), el = e.target, job;
+    if (!p) return;
+    if (el.classList.contains('msrp')) {
+      var v = num(el.value);
+      job = S.be.mergeData('products', id, { p: v }).then(function () { if (v == null) delete p.data.p; else p.data.p = v; });
+    } else if (el.classList.contains('supply')) {
+      job = saveTrade(id, { supply: num(el.value) });
+    } else if (el.classList.contains('cur')) {
+      job = saveTrade(id, { currency: el.value });
+    } else if (el.classList.contains('moq')) {
+      job = saveTrade(id, { moq: txt(el.value) });
+    } else if (el.classList.contains('pub')) {
+      job = S.be.update('products', { id: id }, { published: el.checked }).then(function () { p.published = el.checked; tr.className = el.checked ? '' : 'off'; renderProducts(); });
+    } else return;
+    job.then(function () { toast('저장했습니다'); refreshRow(id); }).catch(function (er) { fail(er); });
+  }
+
+  /* ---------- 제품 패널 ---------- */
+  function closePanels() { setHidden($('#panel'), true); setHidden($('#bpanel'), true); }
+  function fillSelect(sel, items, cur) {
+    var list = items.slice(); if (cur && list.indexOf(cur) < 0) list.push(cur);
+    sel.innerHTML = list.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('');
+    sel.value = cur || (list[0] || '');
+  }
+  function setPrev(img, url) { if (url) { img.src = url; setHidden(img, false); } else { img.removeAttribute('src'); setHidden(img, true); } }
+  function openProduct(id) {
+    closePanels();
+    var p = id ? byId(S.products, id) : null, d = D(p), t = (p && S.trade[p.id]) || {};
+    S.isNew = !p; S.editId = id || null;
+    $('#pf-title').textContent = p ? '제품 수정' : '새 제품';
+    var bs = $('#pf-brand');
+    bs.innerHTML = S.brands.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(D(b).name || b.id) + '</option>'; }).join('');
+    bs.value = p ? p.brand_id : ($('#fbrand').value || (S.brands[0] && S.brands[0].id) || '');
+    bs.disabled = !!p;
+    $('#pf-n').value = d.n || ''; $('#pf-k').value = d.k || ''; $('#pf-v').value = d.v || '';
+    $('#pf-p').value = d.p == null ? '' : d.p; $('#pf-l').value = d.l || '';
+    fillSelect($('#pf-c'), catList(), d.c || '');
+    $('#pf-pub').checked = p ? !!p.published : false;
+    $('#pf-supply').value = t.supply == null ? '' : t.supply; $('#pf-cur').value = t.currency || 'USD';
+    $('#pf-moq').value = t.moq || ''; $('#pf-barcode').value = t.barcode || ''; $('#pf-memo').value = t.memo || '';
+    $('#pf-img').value = ''; setPrev($('#pf-prev'), imgUrl(d.i));
+    setHidden($('#panel'), false); $('#pf-n').focus();
+  }
+  // 사진: 480x480 흰 바탕, 8% 여백, webp, 해시 12자리 키
+  function prepImage(file) {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var c = document.createElement('canvas'); c.width = c.height = 480;
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 480);
+        var box = 480 * 0.84, s = Math.min(box / im.width, box / im.height), w = im.width * s, h = im.height * s;
+        g.drawImage(im, (480 - w) / 2, (480 - h) / 2, w, h); URL.revokeObjectURL(u);
+        c.toBlob(function (blob) {
+          if (!blob) return rej(new Error('사진을 변환하지 못했습니다'));
+          blob.arrayBuffer().then(function (buf) { return crypto.subtle.digest('SHA-256', buf); }).then(function (h2) {
+            var hex = Array.prototype.map.call(new Uint8Array(h2), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('').slice(0, 12);
+            res({ blob: blob, key: hex });
+          }).catch(rej);
+        }, 'image/webp', 0.82);
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('사진 파일을 열 수 없습니다')); };
+      im.src = u;
+    });
+  }
+  function storeImage(file) {
+    return prepImage(file).then(function (r) {
+      return S.be.uploadImage(r.blob, r.key).then(function (o) {
+        return S.be.upsert('images', { key: o.key, path: o.path }).then(function () { S.imgs[o.key] = o.path; return o.key; });
+      });
+    });
+  }
+  function saveProduct() {
+    var btn = $('#pf-save'); btn.disabled = true;
+    var cat = $('#pf-c').value, file = $('#pf-img').files[0];
+    var vals = { n: txt($('#pf-n').value), k: txt($('#pf-k').value), v: txt($('#pf-v').value), p: num($('#pf-p').value), c: txt(cat), l: txt($('#pf-l').value) };
+    if (!vals.n) { toast('영문 제품명을 적어 주세요', true); btn.disabled = false; return; }
+    var trade = { supply: num($('#pf-supply').value), currency: $('#pf-cur').value, moq: txt($('#pf-moq').value), barcode: txt($('#pf-barcode').value), memo: txt($('#pf-memo').value) };
+    var pub = $('#pf-pub').checked, p, job;
+
+    if (S.isNew) {
+      var data = {}; Object.keys(vals).forEach(function (k) { if (vals[k] != null) data[k] = vals[k]; });
+      var g = vals.c && groupOf(vals.c); if (g) data.g = g;
+      var bid = $('#pf-brand').value;
+      if (!bid) { toast('브랜드를 골라 주세요', true); btn.disabled = false; return; }
+      job = S.be.insert('products', { brand_id: bid, data: data }).then(function (row) { p = row; S.products.push(row); S.isNew = false; S.editId = row.id; });
+    } else {
+      p = byId(S.products, S.editId); var d = D(p), patch = {}, ch = false;
+      Object.keys(vals).forEach(function (k) {
+        if (!sameJson(d[k], vals[k])) { patch[k] = vals[k]; ch = true; }   // 빈 글자("")와 없는 칸은 같은 것으로 본다
+      });
+      if (patch.c !== undefined) { var g2 = patch.c ? groupOf(patch.c) : null; if (g2 && g2 !== d.g) patch.g = g2; }
+      job = ch ? S.be.mergeData('products', p.id, patch).then(function () {
+        p.data = p.data || {};
+        Object.keys(patch).forEach(function (k) { if (patch[k] == null) delete p.data[k]; else p.data[k] = patch[k]; });
+      }) : Promise.resolve();
+    }
+    job.then(function () {
+      if (p.published !== pub) return S.be.update('products', { id: p.id }, { published: pub }).then(function () { p.published = pub; });
+    }).then(function () {
+      var t = S.trade[p.id] || {}, changed = {};
+      if (!(t.supply == trade.supply)) changed.supply = trade.supply;
+      if ((t.currency || 'USD') !== trade.currency) changed.currency = trade.currency;
+      ['moq', 'barcode', 'memo'].forEach(function (k) { if ((t[k] || null) !== trade[k]) changed[k] = trade[k]; });
+      var empty = trade.supply == null && !trade.moq && !trade.barcode && !trade.memo && trade.currency === 'USD';
+      if (Object.keys(changed).length && !(empty && !S.trade[p.id])) return saveTrade(p.id, changed);
+    }).then(function () {
+      if (file) return storeImage(file).then(function (key) { return S.be.mergeData('products', p.id, { i: key, ir: null }).then(function () { p.data.i = key; delete p.data.ir; }); });
+    }).then(function () {
+      toast('저장했습니다'); closePanels(); renderSync(); renderProducts(); renderBrands();
+    }).catch(fail).then(function () { btn.disabled = false; });
+  }
+
+  /* ---------- 브랜드 ---------- */
+  function renderBrands() {
+    $('#btable tbody').innerHTML = S.brands.map(function (b) {
+      var d = D(b), all = 0, on = 0;
+      S.products.forEach(function (p) { if (p.brand_id === b.id) { all++; if (p.published) on++; } });
+      return '<tr data-brand="' + esc(b.id) + '"' + (b.published ? '' : ' class="off"') + '>' +
+        '<td>' + thumbHtml(d.thumb) + '</td>' +
+        '<td><b>' + esc(d.name || b.id) + '</b>' + (d.kr ? ' <span class="hint">' + esc(d.kr) + '</span>' : '') + (b.published ? '' : '<span class="pill">비공개</span>') + '</td>' +
+        '<td>' + (all ? on + ' / ' + all : '<span class="hint">제품 목록 요청형</span>') + '</td>' +
+        '<td><input class="bpub" type="checkbox" aria-label="브랜드 공개"' + (b.published ? ' checked' : '') + '></td>' +
+        '<td>' + (all ? '<button class="btn sm" data-act="ball-on" type="button">제품 모두 공개</button> <button class="btn sm" data-act="ball-off" type="button">제품 모두 비공개</button>' : '') + '</td>' +
+        '<td><button class="btn sm" data-act="bedit" type="button">수정</button></td></tr>';
+    }).join('');
+  }
+  function onBrandClick(e) {
+    var tr = e.target.closest('tr[data-brand]'), btn = e.target.closest('[data-act]'); if (!tr || !btn) return;
+    var id = tr.dataset.brand, act = btn.dataset.act;
+    if (act === 'bedit') return openBrand(id);
+    if (act === 'ball-on' || act === 'ball-off') {
+      var on = act === 'ball-on', list = S.products.filter(function (p) { return p.brand_id === id && p.published !== on; });
+      if (!list.length) return toast('바꿀 제품이 없습니다');
+      if (!confirm(brandName(id) + ' 제품 ' + list.length + '개를 모두 ' + (on ? '공개' : '비공개') + '로 바꿉니다. 계속할까요?')) return;
+      btn.disabled = true; var done = 0;
+      list.reduce(function (pr, p) {
+        return pr.then(function () { return S.be.update('products', { id: p.id }, { published: on }).then(function () { p.published = on; done++; }); });
+      }, Promise.resolve()).then(function () { toast(done + '개를 바꿨습니다'); }).catch(fail).then(function () { btn.disabled = false; renderBrands(); renderProducts(); });
+    }
+  }
+  function onBrandChange(e) {
+    if (!e.target.classList.contains('bpub')) return;
+    var tr = e.target.closest('tr[data-brand]'), b = byId(S.brands, tr.dataset.brand), v = e.target.checked;
+    S.be.update('brands', { id: b.id }, { published: v }).then(function () { b.published = v; toast('저장했습니다'); renderBrands(); })
+      .catch(function (er) { e.target.checked = !v; fail(er); });
+  }
+  function openBrand(id) {
+    closePanels();
+    var b = id ? byId(S.brands, id) : null, d = D(b), t = (b && S.btrade[b.id]) || {}, s = d.strengths || [];
+    S.editBrand = id || null; S.isNew = !b;
+    $('#bf-title').textContent = b ? '브랜드 수정' : '새 브랜드';
+    $('#bf-id').value = b ? b.id : ''; $('#bf-id').disabled = !!b;
+    $('#bf-name').value = d.name || ''; $('#bf-kr').value = d.kr || ''; $('#bf-tagline').value = d.tagline || ''; $('#bf-desc').value = d.desc || '';
+    $('#bf-str1').value = s[0] || ''; $('#bf-str2').value = s[1] || ''; $('#bf-str3').value = s[2] || '';
+    $('#bf-focus').value = d.focus || ''; $('#bf-note').value = d.note || ''; $('#bf-cats').value = (d.cats || []).join(', ');
+    $('#bf-terms').value = t.terms || ''; $('#bf-memo').value = t.memo || '';
+    $('#bf-thumb').value = ''; setPrev($('#bf-prev'), imgUrl(d.thumb));
+    setHidden($('#bpanel'), false); (b ? $('#bf-name') : $('#bf-id')).focus();
+  }
+  function blank(v) { return v == null || v === '' || (Array.isArray(v) && v.length === 0) ? null : v; }
+  function sameJson(a, b) { return JSON.stringify(blank(a)) === JSON.stringify(blank(b)); }
+  function saveBrand() {
+    var btn = $('#bf-save'); btn.disabled = true;
+    var str = [$('#bf-str1').value, $('#bf-str2').value, $('#bf-str3').value].map(function (x) { return x.trim(); });
+    var cats = $('#bf-cats').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    var vals = { name: txt($('#bf-name').value), kr: txt($('#bf-kr').value), tagline: txt($('#bf-tagline').value), desc: txt($('#bf-desc').value),
+      strengths: str.some(Boolean) ? str : null, focus: txt($('#bf-focus').value), note: txt($('#bf-note').value), cats: cats.length ? cats : null };
+    var terms = txt($('#bf-terms').value), memo = txt($('#bf-memo').value), file = $('#bf-thumb').files[0], b, job;
+    if (!vals.name) { toast('브랜드 이름(영문)을 적어 주세요', true); btn.disabled = false; return; }
+
+    if (S.isNew) {
+      var id = $('#bf-id').value.trim();
+      if (!/^[a-z0-9][a-z0-9_-]{1,40}$/.test(id)) { toast('ID는 영문 소문자·숫자·-·_ 2~41자로 적어 주세요 (예: newbrand)', true); btn.disabled = false; return; }
+      if (byId(S.brands, id)) { toast('이미 있는 ID입니다', true); btn.disabled = false; return; }
+      var data = {}; Object.keys(vals).forEach(function (k) { if (vals[k] != null) data[k] = vals[k]; });
+      var sort = S.brands.reduce(function (m, x) { return Math.max(m, x.sort || 0); }, 0) + 1;
+      job = S.be.insert('brands', { id: id, published: true, sort: sort, data: data }).then(function (row) { b = row; S.brands.push(row); S.isNew = false; S.editBrand = row.id; });
+    } else {
+      b = byId(S.brands, S.editBrand); var d = D(b), patch = {}, ch = false;
+      Object.keys(vals).forEach(function (k) { if (!sameJson(d[k], vals[k])) { patch[k] = vals[k]; ch = true; } });
+      job = ch ? S.be.mergeData('brands', b.id, patch).then(function () {
+        b.data = b.data || {}; Object.keys(patch).forEach(function (k) { if (patch[k] == null) delete b.data[k]; else b.data[k] = patch[k]; });
+      }) : Promise.resolve();
+    }
+    job.then(function () {
+      var t = S.btrade[b.id];
+      if ((t && ((t.terms || null) !== terms || (t.memo || null) !== memo)) || (!t && (terms || memo))) {
+        if (t) {
+          var bch = {}; if ((t.terms || null) !== terms) bch.terms = terms; if ((t.memo || null) !== memo) bch.memo = memo;
+          return S.be.update('brand_trade', { brand_id: b.id }, bch).then(function (rows) { S.btrade[b.id] = (rows && rows[0]) || Object.assign({}, t, bch); });
+        }
+        return S.be.insert('brand_trade', { brand_id: b.id, terms: terms, memo: memo }).then(function (r) { S.btrade[b.id] = r || { brand_id: b.id, terms: terms, memo: memo }; });
+      }
+    }).then(function () {
+      if (file) return storeImage(file).then(function (key) { return S.be.mergeData('brands', b.id, { thumb: key }).then(function () { b.data.thumb = key; }); });
+    }).then(function () {
+      toast('저장했습니다'); closePanels(); renderSync(); fillBrandFilter(); renderBrands(); renderProducts();
+    }).catch(fail).then(function () { btn.disabled = false; });
+  }
+
+  /* ---------- 자료 올리기 ---------- */
+  function fmtDate(s) { try { var d = new Date(s); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); } catch (e) { return ''; } }
+  var STATUS = ['접수', '처리 중', '반영됨', '보류'];
+  function renderUploads() {
+    var list = S.uploads.slice().sort(function (a, b) { return String(b.created_at || '').localeCompare(String(a.created_at || '')); });
+    $('#uplist').innerHTML = list.length ? list.map(function (u) {
+      var files = (u.files || []).map(function (f) { return '<button class="btn sm" type="button" data-dl="' + esc(f.path) + '">' + esc(f.name || f.path) + '</button>'; }).join('');
+      return '<div class="up" data-upload="' + esc(u.id) + '"><b>' + esc(u.brand) + '</b> <span class="meta">' + esc(fmtDate(u.created_at)) + '</span>' +
+        (u.note ? '<div>' + esc(u.note) + '</div>' : '') + '<div class="files">' + (files || '<span class="hint">파일 없음</span>') + '</div>' +
+        '<label class="hint">상태 <select class="ustatus" aria-label="처리 상태">' + STATUS.map(function (s) { return '<option' + (u.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>' +
+        (u.result ? '<div class="meta">처리 결과: ' + esc(u.result) + '</div>' : '') + '</div>';
+    }).join('') : '<p class="hint">아직 올린 자료가 없습니다.</p>';
+  }
+  function doUpload() {
+    var brand = $('#up-brand').value.trim(), files = Array.prototype.slice.call($('#up-files').files);
+    if (!brand) return toast('브랜드 이름을 적어 주세요', true);
+    if (!files.length) return toast('파일을 골라 주세요', true);
+    var b = $('#up-go'); b.disabled = true; var row;
+    S.be.insert('uploads', { brand: brand, note: txt($('#up-note').value) }).then(function (r) {
+      row = r;
+      return files.reduce(function (pr, f, i) { return pr.then(function (acc) { return S.be.uploadInbox(row.id, f, i).then(function (o) { acc.push(o); return acc; }); }); }, Promise.resolve([]));
+    }).then(function (fl) {
+      return S.be.update('uploads', { id: row.id }, { files: fl }).then(function (rows) { row.files = fl; if (rows && rows[0]) row = rows[0]; S.uploads.push(row); });
+    }).then(function () {
+      toast('올렸습니다'); $('#up-brand').value = ''; $('#up-note').value = ''; $('#up-files').value = ''; renderUploads();
+    }).catch(fail).then(function () { b.disabled = false; });
+  }
+  function onUploadClick(e) {
+    var b = e.target.closest('[data-dl]'); if (!b) return;
+    S.be.inboxUrl(b.dataset.dl).then(function (u) { window.open(u, '_blank', 'noopener'); }).catch(fail);
+  }
+  function onUploadChange(e) {
+    if (!e.target.classList.contains('ustatus')) return;
+    var box = e.target.closest('[data-upload]'), u = byId(S.uploads, box.dataset.upload), v = e.target.value;
+    S.be.update('uploads', { id: u.id }, { status: v }).then(function () { u.status = v; toast('저장했습니다'); }).catch(function (er) { e.target.value = u.status; fail(er); });
+  }
+
+  /* ---------- 엑셀로 한 번에 올리기 (규칙은 intake.js) ---------- */
+  var XL = { plan: null, file: null };
+  function curState() { return { brands: S.brands, products: S.products, trade: S.trade, btrade: S.btrade }; }
+  function ymd() { var d = new Date(); return String(d.getFullYear()).slice(2) + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
+  function saveBytes(name, bytes) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  function fillXlBrands() {
+    var cur = $('#xl-brand').value;
+    $('#xl-brand').innerHTML = S.brands.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(D(b).name || b.id) + '</option>'; }).join('');
+    if (cur) $('#xl-brand').value = cur;
+  }
+  function xlFmt(f, v) { return esc(KBIntake.fmt(f, v)); }
+  function renderPlan(pl) {
+    var box = $('#xl-result'), L = KBIntake.LABEL, h = '<div class="sum">' + esc(pl.summary) + '</div>';
+    if (pl.errors.length) {
+      h += '<p class="bad">오류를 고친 뒤 파일을 다시 골라 주세요. 반영하지 않았습니다.</p><table><thead><tr><th>시트</th><th>줄</th><th>칸</th><th>내용</th></tr></thead><tbody>' +
+        pl.errors.slice(0, 200).map(function (e) { return '<tr><td>' + esc(e.sheet) + '</td><td>' + esc(e.row) + '</td><td>' + esc(e.col) + '</td><td class="bad">' + esc(e.msg) + '</td></tr>'; }).join('') + '</tbody></table>' +
+        (pl.errors.length > 200 ? '<p class="hint">… 외 ' + (pl.errors.length - 200) + '건</p>' : '');
+    }
+    if (pl.warnings.length) h += '<details><summary>확인할 것 ' + pl.warnings.length + '건 (반영은 됩니다)</summary><table><tbody>' +
+      pl.warnings.slice(0, 200).map(function (e) { return '<tr><td>' + esc(e.sheet) + ' ' + esc(e.row) + '줄</td><td>' + esc(e.col) + '</td><td>' + esc(e.msg) + '</td></tr>'; }).join('') + '</tbody></table></details>';
+    if (pl.brandCreates.length) h += '<details open><summary>새 브랜드 ' + pl.brandCreates.length + ' (비공개로 들어감)</summary><ul>' + pl.brandCreates.map(function (b) { return '<li>' + esc(b.id) + ' · ' + esc(b.name) + '</li>'; }).join('') + '</ul></details>';
+    if (pl.brandUpdates.length || pl.brandTrade.length) h += '<details><summary>브랜드 정보 ' + (pl.brandUpdates.length + pl.brandTrade.length) + '</summary><ul>' +
+      pl.brandUpdates.map(function (b) { return '<li>' + esc(b.id) + ': ' + Object.keys(b.patch).map(function (k) { return esc(L[k] || k) + ' ' + xlFmt(k, b.from[k]) + ' → ' + xlFmt(k, b.patch[k]); }).join(', ') + '</li>'; }).join('') +
+      pl.brandTrade.map(function (b) { return '<li>' + esc(b.brand_id) + ' <span class="sec-v">대외비</span>: ' + Object.keys(b.patch).map(function (k) { return esc(L[k] || k) + ' 바뀜'; }).join(', ') + '</li>'; }).join('') + '</ul></details>';
+    if (pl.creates.length) h += '<details><summary>새 제품 ' + pl.creates.length + '</summary><ul>' + pl.creates.slice(0, 300).map(function (c) {
+      return '<li>' + esc(c.row) + '줄 · ' + esc(brandName(c.brand_id)) + ' · ' + esc(c.data.n) + (c.data.v ? ' ' + esc(c.data.v) : '') + (c.trade.supply != null ? ' · <span class="sec-v">공급가 ' + esc(c.trade.supply) + ' ' + esc(c.trade.currency) + '</span>' : '') + (c.published ? ' · 공개' : '') + '</li>';
+    }).join('') + '</ul></details>';
+    if (pl.updates.length) h += '<details><summary>바뀌는 제품 ' + pl.updates.length + '</summary><ul>' + pl.updates.slice(0, 300).map(function (u) {
+      return '<li>' + esc(u.row) + '줄 · ' + esc(u.name || u.id) + ': ' + u.changes.map(function (c) {
+        var s = esc(L[c.field] || c.field) + ' ' + xlFmt(c.field, c.from) + ' → ' + xlFmt(c.field, c.to);
+        return c.secret ? '<span class="sec-v">' + s + '</span>' : s;
+      }).join(', ') + '</li>';
+    }).join('') + '</ul></details>';
+    if (pl.hides.length) h += '<details open><summary>비공개로 돌리는 제품 ' + pl.hides.length + ' (「전체 목록」 범위인데 파일에 없음)</summary><ul>' + pl.hides.map(function (x) { return '<li>' + esc(brandName(x.brand_id)) + ' · ' + esc(x.name || x.id) + '</li>'; }).join('') + '</ul></details>';
+    box.innerHTML = h; setHidden(box, false);
+    var any = pl.creates.length + pl.updates.length + pl.hides.length + pl.brandCreates.length + pl.brandUpdates.length + pl.brandTrade.length;
+    setHidden($('#xl-apply'), !!pl.errors.length || !any);
+    $('#xl-apply').textContent = '반영하기 (' + any + '건)';
+  }
+  // 검사·반영 직전에는 원장을 새로 받는다(다른 대표가 방금 올린 것까지 보고 판단해야 같은 파일 = 같은 결과)
+  function reloadAll() { return Promise.all(KBDB.TABLES.map(function (t) { return S.be.list(t); })).then(function (d) { indexAll(d); renderAll(); }); }
+  function xlCheck() {
+    var f = $('#xl-file').files[0]; XL.plan = null; XL.file = null; XL.sheets = null;
+    setHidden($('#xl-apply'), true);
+    if (!f) { setHidden($('#xl-result'), true); return; }
+    $('#xl-file').value = '';   // 같은 파일을 고쳐 다시 골라도 다시 검사되게
+    if (f.size > 10 * 1024 * 1024) { toast('10MB보다 큰 파일은 올릴 수 없습니다', true); return; }
+    $('#xl-result').innerHTML = '<p>' + esc(f.name) + ' 검사 중…</p>'; setHidden($('#xl-result'), false);
+    f.arrayBuffer().then(function (ab) {
+      XL.file = new File([ab], f.name, { type: f.type || 'application/octet-stream' });   // 기록용 사본(원본 파일이 바뀌어도 검사한 그대로 보관)
+      return KBIntake.readFile(f.name, new Uint8Array(ab));
+    }).then(function (sheets) {
+      XL.sheets = sheets;
+      return reloadAll().then(function () { XL.plan = KBIntake.plan(sheets, curState()); renderPlan(XL.plan); $('#xl-result').insertAdjacentHTML('afterbegin', '<p class="hint">' + esc(XL.file.name) + '</p>'); });
+    }).catch(function (e) { $('#xl-result').innerHTML = '<p class="bad">' + esc((e && e.code && ERR[e.code]) || (e && e.message) || e) + '</p>'; setHidden($('#xl-result'), false); });
+  }
+  function xlApply() {
+    var f = XL.file; if (!XL.plan || !f || !XL.sheets || XL.plan.errors.length) return;
+    var b = $('#xl-apply'); b.disabled = true;
+    var before = JSON.stringify(XL.plan);
+    reloadAll().then(function () {
+      var pl = KBIntake.plan(XL.sheets, curState());
+      if (JSON.stringify(pl) !== before) {   // 검사 뒤 다른 대표가 원장을 바꿈 → 새 결과를 보여 주고 멈춤
+        XL.plan = pl; renderPlan(pl); b.disabled = false;
+        $('#xl-result').insertAdjacentHTML('afterbegin', '<p class="bad">검사한 뒤 원장이 바뀌어 결과를 다시 계산했습니다. 내용을 확인하고 다시 눌러 주세요.</p>');
+        return;
+      }
+      xlRun(pl, f, b);
+    }).catch(function (e) { b.disabled = false; fail(e); });
+  }
+  function xlRun(pl, f, b) {
+    var maxBrandSort = S.brands.reduce(function (m, x) { return Math.max(m, x.sort || 0); }, 0);
+    var brandsTouched = {}; pl.creates.concat(pl.updates, pl.hides).forEach(function (x) { brandsTouched[x.brand_id] = 1; }); pl.brandCreates.forEach(function (x) { brandsTouched[x.id] = 1; });
+    var label = Object.keys(brandsTouched).join(', ') || '브랜드 정보', result, status = '반영됨';
+    KBIntake.apply(pl, S.be, { source: '엑셀 ' + ymd() + ' ' + f.name.slice(0, 80), maxBrandSort: maxBrandSort, progress: function (n, t) { b.textContent = '반영 중 ' + n + ' / ' + t; } })
+      .then(function (r) { result = pl.summary.split(' · 오류')[0] + ' (' + r.done + '단계)' + (pl.hides.length ? ' · 비공개로 돌린 ID: ' + pl.hides.map(function (h) { return h.id; }).join(', ').slice(0, 1500) : ''); toast('반영했습니다: ' + pl.summary.split(' · 오류')[0]); },
+        function (e) { status = '보류'; result = (e.done || 0) + '/' + (e.total || '?') + '단계 반영 후 멈춤: ' + ((e && e.code && ERR[e.code]) || (e && e.message) || e); fail(e);
+          toast('중간에 멈췄습니다(' + (e.done || 0) + '/' + (e.total || '?') + '). 같은 파일을 다시 올리면 남은 것만 반영됩니다', true); })
+      .then(function () {   // 기록: 누가 어떤 파일로 무엇을 바꿨는지 「올린 자료」에 남긴다
+        return S.be.insert('uploads', { brand: label.slice(0, 200), note: '엑셀 양식 반영 (' + KBIntake.VERSION + ')', status: status, result: result })
+          .then(function (row) { return S.be.uploadInbox(row.id, f, 0).then(function (o) { return S.be.update('uploads', { id: row.id }, { files: [o] }); }); })
+          .catch(function () { /* 기록 실패는 반영 결과에 영향 없음 */ });
+      })
+      .then(reloadAll)
+      .catch(fail)
+      .then(function () { b.disabled = false; XL.plan = null; XL.sheets = null; setHidden(b, true); $('#xl-result').insertAdjacentHTML('afterbegin', '<p><b>' + esc(status === '반영됨' ? '반영 완료' : '중간에 멈춤') + '</b> · ' + esc(result || '') + '</p>'); });
+  }
+
+  /* ---------- 시작 ---------- */
+  function bind() {
+    $('#lg-go').addEventListener('click', doLogin);
+    ['#lg-email', '#lg-pw'].forEach(function (s) { $(s).addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); }); });
+    // 비밀번호 바꾸기: 처음 받은 임시 비밀번호를 본인이 바꾼다
+    $('#pwbtn').addEventListener('click', function () { $('#pw-new').value = ''; $('#pw-new2').value = ''; $('#pw-msg').textContent = ''; $('#pwdlg').showModal(); $('#pw-new').focus(); });
+    $('#pw-cancel').addEventListener('click', function () { $('#pwdlg').close(); });
+    $('#pwform').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var a = $('#pw-new').value, b = $('#pw-new2').value;
+      if (a.length < 10) { $('#pw-msg').textContent = '10자 이상으로 적어 주세요'; return; }
+      if (a !== b) { $('#pw-msg').textContent = '두 칸이 다릅니다'; return; }
+      $('#pw-save').disabled = true;
+      S.be.changePassword(a).then(function () { $('#pwdlg').close(); toast('비밀번호를 바꿨습니다. 다음 로그인부터 새 비밀번호를 쓰세요'); })
+        .catch(function (er) { $('#pw-msg').textContent = ERR[er && er.code] || ('바꾸지 못했습니다: ' + ((er && er.message) || er)); })
+        .then(function () { $('#pw-save').disabled = false; });
+    });
+    $('#logout').addEventListener('click', logout); $('#noauth-out').addEventListener('click', logout);
+    $$('nav.tabs button').forEach(function (b) { b.addEventListener('click', function () { selectTab(b.dataset.tab); }); });
+    var re = function () { S.shown = 150; renderProducts(); };
+    $('#q').addEventListener('input', re); $('#fbrand').addEventListener('change', re); $('#fpub').addEventListener('change', re);
+    $('#pmore').addEventListener('click', function () { S.shown += 150; renderProducts(); });
+    $('#new-product').addEventListener('click', function () { openProduct(null); });
+    $('#ptable').addEventListener('change', onTableChange);
+    $('#ptable').addEventListener('click', function (e) { var b = e.target.closest('[data-act="edit"]'); if (b) openProduct(b.closest('tr').dataset.id); });
+    $('#pf-close').addEventListener('click', closePanels); $('#pf-save').addEventListener('click', saveProduct);
+    $('#pf-c').addEventListener('change', function () { /* g는 저장할 때 카테고리에서 자동 결정 */ });
+    $('#pf-img').addEventListener('change', function (e) { var f = e.target.files[0]; if (f) setPrev($('#pf-prev'), URL.createObjectURL(f)); });
+    $('#new-brand').addEventListener('click', function () { openBrand(null); });
+    $('#btable').addEventListener('click', onBrandClick); $('#btable').addEventListener('change', onBrandChange);
+    $('#bf-close').addEventListener('click', closePanels); $('#bf-save').addEventListener('click', saveBrand);
+    $('#bf-thumb').addEventListener('change', function (e) { var f = e.target.files[0]; if (f) setPrev($('#bf-prev'), URL.createObjectURL(f)); });
+    $('#up-go').addEventListener('click', doUpload);
+    $('#xl-tpl').addEventListener('click', function () { saveBytes('KB업로드양식_' + ymd() + '.xlsx', KBIntake.writeXlsx(KBIntake.templateSheets({ brands: S.brands }))); });
+    $('#xl-export').addEventListener('click', function () {
+      var id = $('#xl-brand').value; if (!id) return;
+      saveBytes('대외비_' + id + '_목록_' + ymd() + '.xlsx', KBIntake.writeXlsx(KBIntake.exportSheets(curState(), id)));
+    });
+    $('#xl-file').addEventListener('change', xlCheck);
+    $('#xl-apply').addEventListener('click', xlApply);
+    $('#uplist').addEventListener('click', onUploadClick); $('#uplist').addEventListener('change', onUploadChange);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanels(); });
+  }
+
+  bind();
+  if (!KBDB.configured()) { setHidden($('#notconf'), false); return; }
+  KBDB.connect().then(function (be) {
+    S.be = be;
+    return be.session().then(function (u) { if (u) return enter(u); showLogin(''); });
+  }).catch(function (e) { showLogin(ERR[e && e.code] || ('연결하지 못했습니다: ' + ((e && e.message) || e))); });
+})();
+</script>
+</body>
+</html>
