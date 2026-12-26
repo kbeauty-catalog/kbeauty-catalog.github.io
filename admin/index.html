@@ -94,7 +94,43 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
 .up .meta{color:var(--muted);font-size:12px}
 .up .files{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .up select{border:1px solid var(--line2);border-radius:8px;padding:4px 8px}
-@media(max-width:760px){header.top,main,nav.tabs{padding-left:12px;padding-right:12px}.drawer,.dfoot{width:100%}.row2{grid-template-columns:1fr}#q{min-width:0;flex:1}}
+#home-note{margin:0 0 12px;color:var(--ink2)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.bgrid h2{grid-column:1/-1;margin:14px 0 0}.bgrid h2:first-child{margin-top:0}
+.pcard b,.bcard b,.steps li{word-break:keep-all}
+.field input[type=checkbox]{width:auto}
+.bcard{display:flex;flex-direction:column;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink)}
+.bcard:hover,.pcard:hover{border-color:var(--ink)}
+.bcard img,.bcard .noimg{width:100%;height:110px;object-fit:contain;background:#fff;border-radius:8px;margin-bottom:8px}
+.noimg{display:flex;align-items:center;justify-content:center;background:var(--well)!important;color:var(--muted);font-size:12px}
+.bcard b,.pcard b{font-size:14px;line-height:1.35}
+.bcard small,.pcard small{color:var(--muted);font-size:12px}
+.todo{color:var(--accent)}
+.vsw{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden}
+.vsw button{border:0;background:var(--surface);padding:6px 14px}
+.vsw button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px}
+.chips button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.pcard{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);overflow-wrap:anywhere}
+.pcard img,.pcard .noimg{width:100%;height:150px;object-fit:contain;background:#fff;border-radius:8px;margin-bottom:6px}
+.pcard.off img{opacity:.5}
+.pcard dl{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin:auto 0 0;padding-top:8px;font-size:13px;width:100%}
+.pcard dt{color:var(--muted)}.pcard dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.pcard .pill{align-self:flex-start;margin:4px 0 0}
+.no-trade .pcard dt.priv,.no-trade .pcard dd.priv{display:none}
+.empty{padding:32px;text-align:center;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.steps li{background:var(--well);border-radius:10px;padding:12px}
+.steps b{display:block;margin-bottom:2px}
+.who{width:100%;min-width:0;border-collapse:collapse;margin-top:12px}
+.who th{position:static}
+.fills{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;display:flex;gap:8px 18px;flex-wrap:wrap}
+.fills legend{font-size:12px;color:var(--muted);padding:0 4px}
+.fills label{display:inline-flex;gap:6px;align-items:center}
+#up-files{max-width:100%}
+@media(max-width:760px){.steps{grid-template-columns:1fr 1fr}.bgrid,.pgrid{grid-template-columns:1fr 1fr}.vsw{order:9}nav.tabs{gap:4px}nav.tabs button{padding:7px 9px;font-size:13px;white-space:nowrap;flex:1}header.top,main,nav.tabs{padding-left:12px;padding-right:12px}.drawer,.dfoot{width:100%}.row2{grid-template-columns:1fr}#q{min-width:0;flex:1}}
 </style>
 </head>
 <body>
@@ -131,24 +167,32 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
     <button id="logout" class="btn sm" type="button">로그아웃</button>
   </header>
   <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="products" aria-selected="true" type="button">제품</button>
-    <button role="tab" data-tab="brands" aria-selected="false" type="button">브랜드</button>
+    <button role="tab" data-tab="products" aria-selected="true" type="button">제품 찾기</button>
+    <button role="tab" data-tab="brands" aria-selected="false" type="button">브랜드 설정</button>
     <button role="tab" data-tab="uploads" aria-selected="false" type="button">자료 올리기</button>
     <button role="tab" data-tab="staff" aria-selected="false" type="button">직원 관리</button>
   </nav>
   <main>
     <div id="tab-products" role="tabpanel">
       <div class="bar">
+        <button id="p-back" class="btn" type="button" hidden>← 브랜드 전체</button>
         <label><span class="hint">검색 </span><input id="q" type="search" placeholder="제품명·브랜드·라인"></label>
         <label><span class="hint">브랜드 </span><select id="fbrand"></select></label>
-        <label><span class="hint">공개 </span><select id="fpub"><option value="all">전체</option><option value="on">공개</option><option value="off">비공개</option></select></label>
+        <label><span class="hint">모아 보기 </span><select id="fpub"><option value="all">모든 제품</option><option value="on">공개한 제품</option><option value="off">비공개 제품</option><option value="nopic">사진 없는 제품</option><option value="nosupply">공급가 없는 제품</option><option value="nomoq">MOQ 없는 제품</option></select></label>
+        <span class="vsw" role="group" aria-label="보는 방법"><button id="v-card" type="button" aria-pressed="true">사진으로 찾기</button><button id="v-table" type="button" aria-pressed="false">표로 가격 고치기</button></span>
         <button id="new-product" class="btn pri" type="button">+ 새 제품</button>
         <span id="pcount" role="status"></span>
       </div>
+      <div id="phome"><p id="home-note">브랜드를 누르면 그 브랜드 제품이 사진으로 나옵니다. 제품 이름을 알면 위에서 바로 검색하세요.</p><div id="bgrid" class="bgrid"></div></div>
+      <div id="pchips" class="chips" role="group" aria-label="카테고리" hidden></div>
+      <div id="pgrid" class="pgrid" hidden></div>
+      <div id="ptablebox" hidden>
+      <p class="hint">칸을 고치면 바로 저장됩니다.<span class="priv"> 공급가와 MOQ는 대표에게만 보이고 바이어 화면에는 나오지 않습니다.</span></p>
       <div class="tw"><table id="ptable">
-        <thead><tr><th>사진</th><th>브랜드</th><th>제품명</th><th>용량</th><th>MSRP($)</th><th>공급가</th><th>마진</th><th>MOQ</th><th>공개</th></tr></thead>
+        <thead><tr><th>사진</th><th>브랜드</th><th>제품명</th><th>용량</th><th>소비자가($)</th><th>공급가</th><th>마진</th><th>MOQ(최소 주문)</th><th>공개</th></tr></thead>
         <tbody></tbody>
       </table></div>
+      </div>
       <button id="pmore" class="btn" type="button" hidden>더 보기</button>
     </div>
 
@@ -162,8 +206,40 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
     </div>
 
     <div id="tab-uploads" role="tabpanel" hidden>
+      <div class="card">
+        <h2>올리면 이렇게 진행됩니다</h2>
+        <ol class="steps">
+          <li><b>1. 파일 올리기</b>제품 이름과 금액만 있는 가격표도 됩니다.</li>
+          <li><b>2. Claude에게 요청</b>김종훈 대표가 Claude에 「올린 자료 처리해줘」라고 말하면 시작합니다.</li>
+          <li><b>3. 나머지 채우기</b>Claude가 사진과 설명을 찾아 비공개로 넣습니다.</li>
+          <li><b>4. 확인하고 공개</b>「제품 찾기」에서 보고 공개로 켭니다.</li>
+        </ol>
+        <table class="who"><thead><tr><th>항목</th><th>누가 채우나</th></tr></thead><tbody>
+          <tr><td>제품 이름, 공급가</td><td><b>두 대표</b>가 올린 파일에서 가져옵니다</td></tr>
+          <tr><td>용량, 소비자가, 한글 이름, 카테고리</td><td>파일에 없으면 <b>Claude</b>가 공식 홈페이지에서 찾습니다</td></tr>
+          <tr><td>제품 사진, 특징</td><td><b>Claude</b>가 공식 홈페이지에서 가져옵니다</td></tr>
+          <tr><td>리뷰</td><td><b>Claude</b>가 여러 리뷰의 공통된 의견을 짧게 요약합니다. 원문과 별점은 싣지 않습니다</td></tr>
+          <tr><td>MOQ</td><td><b>두 대표</b>가 필요할 때 적습니다. 비워 둬도 됩니다</td></tr>
+        </tbody></table>
+        <p class="hint">공식 홈페이지에 없는 제품은 지어내지 않고 비워 둡니다. 어느 제품인지 「처리 결과」에 적습니다.</p>
+      </div>
+      <div class="card">
+        <h2>방법 1. 가격표 그대로 올리기<small>가장 쉽습니다</small></h2>
+        <label class="field"><span>브랜드 이름 (새 브랜드면 이름 그대로)</span><input id="up-brand" type="text" placeholder="예: Beauty of Joseon"></label>
+        <label class="field"><span>파일 (엑셀 · csv · pdf · 이미지 · zip, 여러 개 가능)</span><input id="up-files" type="file" multiple accept=".xlsx,.xls,.csv,.pdf,.zip,image/*"></label>
+        <fieldset class="fills"><legend>Claude가 채울 것</legend>
+          <label><input type="checkbox" value="사진" checked> 사진</label>
+          <label><input type="checkbox" value="제품 특징" checked> 제품 특징</label>
+          <label><input type="checkbox" value="리뷰 요약" checked> 리뷰 요약</label>
+          <label><input type="checkbox" value="한글 이름·용량·카테고리" checked> 한글 이름·용량·카테고리</label>
+        </fieldset>
+        <label class="field"><span>메모 (선택)</span><textarea id="up-note" placeholder="예: 공급가는 원화이고 부가세 별도입니다"></textarea></label>
+        <button id="up-go" class="btn pri" type="button">올리기</button>
+      </div>
       <div class="card" id="xl-card">
-        <h2>엑셀로 한 번에 올리기<small>양식 KB-UPLOAD-1 · 같은 파일이면 누가 올려도 결과가 같습니다</small></h2>
+        <h2>방법 2. 양식에 맞춰 엑셀로 올리기<small>검사를 통과하면 바로 반영할 수 있습니다</small></h2>
+        <p>제품이 많거나 가격을 한꺼번에 바꿀 때 씁니다. 「이 브랜드 목록 내려받기」로 받은 파일에서 숫자만 고쳐 다시 올려도 됩니다.</p>
+        <p class="hint">꼭 적을 칸: 브랜드 ID, 영문 제품명, 카테고리. 공급가를 적으면 통화(USD/KRW)도 적습니다. 빈칸은 원래 값을 그대로 둡니다.</p>
         <div class="bar">
           <button id="xl-tpl" class="btn" type="button">빈 양식 내려받기</button>
           <label><span class="hint">브랜드 </span><select id="xl-brand" aria-label="내려받을 브랜드"></select></label>
@@ -175,15 +251,8 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
         <button id="xl-apply" class="btn pri" type="button" hidden>반영하기</button>
         <p class="hint">파일을 고르면 먼저 검사만 합니다. 오류가 0개일 때만 반영할 수 있습니다. 새 제품은 비공개로 들어가고, 반영한 파일은 아래 「올린 자료」에 남습니다. 작성 기준은 양식의 「작성 기준」 시트에 있습니다.</p>
       </div>
-      <div class="card">
-        <h2>원본 자료 올리기<small>브랜드에서 받은 가격표·PDF·사진을 그대로</small></h2>
-        <label class="field"><span>브랜드 이름 (새 브랜드면 이름 그대로)</span><input id="up-brand" type="text"></label>
-        <label class="field"><span>메모</span><textarea id="up-note"></textarea></label>
-        <label class="field"><span>파일 (xlsx · csv · pdf · 이미지 · zip, 여러 개 가능)</span><input id="up-files" type="file" multiple accept=".xlsx,.xls,.csv,.pdf,.zip,image/*"></label>
-        <button id="up-go" class="btn pri" type="button">올리기</button>
-        <p class="hint">양식으로 옮기기 어려운 원본은 여기에 올려 주세요. Claude가 같은 양식(KB-UPLOAD-1)으로 옮긴 뒤 위의 「엑셀로 한 번에 올리기」와 같은 규칙으로 반영합니다. 새 제품은 비공개로 들어가니 확인 후 공개로 켜 주세요.</p>
-      </div>
       <h2>올린 자료</h2>
+      <p class="hint">접수: Claude에게 요청하기 전 · 처리 중: 채우는 중 · 반영됨: 제품에 들어감 · 보류: 확인이 필요함</p>
       <div id="uplist"></div>
     </div>
 
@@ -216,7 +285,7 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
       <label class="field"><span>한글 제품명</span><input id="pf-k" type="text"></label>
       <div class="row2">
         <label class="field"><span>용량</span><input id="pf-v" type="text"></label>
-        <label class="field"><span>MSRP (USD)</span><input id="pf-p" type="number" step="0.01" min="0"></label>
+        <label class="field"><span>소비자가 MSRP (USD)</span><input id="pf-p" type="number" step="0.01" min="0"></label>
       </div>
       <div class="row2">
         <label class="field"><span>카테고리</span><select id="pf-c"></select></label>
@@ -230,10 +299,11 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
     </div>
     <div class="sec priv"><h3><span aria-hidden="true">🔒</span> 거래 정보 (대표만)</h3>
       <div class="row2">
-        <label class="field"><span>공급가</span><input id="pf-supply" type="number" step="0.01" min="0"></label>
+        <label class="field"><span>공급가 (바이어에게 안 보임)</span><input id="pf-supply" type="number" step="0.01" min="0"></label>
         <label class="field"><span>통화</span><select id="pf-cur"><option>USD</option><option>KRW</option></select></label>
       </div>
-      <label class="field"><span>MOQ</span><input id="pf-moq" type="text"></label>
+      <label class="field"><span>MOQ (최소 주문 수량)</span><input id="pf-moq" type="text" placeholder="예: 1 carton (60 pcs)" aria-describedby="moq-help"></label>
+      <p id="moq-help" class="hint">두 대표가 견적을 낼 때 보는 기록입니다. 적어도 바이어 화면이나 마진은 바뀌지 않습니다.</p>
       <label class="field"><span>바코드</span><input id="pf-barcode" type="text"></label>
       <label class="field"><span>메모</span><textarea id="pf-memo"></textarea></label>
     </div>
@@ -290,7 +360,7 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  var S = { be: null, user: null, prof: null, brands: [], products: [], imgs: {}, meta: {}, trade: {}, btrade: {}, uploads: [], shown: 150, editId: null, editBrand: null, isNew: false, busy: false };
+  var S = { be: null, user: null, prof: null, brands: [], products: [], imgs: {}, meta: {}, trade: {}, btrade: {}, uploads: [], shown: 150, view: 'card', cat: '', editId: null, editBrand: null, isNew: false, busy: false };
   var ERR = {
     login_failed: '이메일 또는 비밀번호가 맞지 않습니다',
     trade_blocked: '공급가·MOQ·바코드는 거래 정보 칸에만 넣을 수 있습니다',
@@ -390,6 +460,7 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
     S.role = r;
     $('#app').classList.toggle('no-trade', r !== 'owner'); $('#app').classList.toggle('read-only', r !== 'owner' && r !== 'editor');
     $$('nav.tabs button').forEach(function (b) { if (b.dataset.tab === 'uploads' || b.dataset.tab === 'staff') setHidden(b, r !== 'owner'); });
+    $$('#fpub option').forEach(function (o) { if (/^no(supply|moq)$/.test(o.value)) o.hidden = o.disabled = r !== 'owner'; });
     var ro = $('#app').classList.contains('read-only');
     $$('#panel input,#panel select,#panel textarea,#bpanel input,#bpanel select,#bpanel textarea').forEach(function (el) { el.disabled = ro; });
     selectTab('products');
@@ -411,16 +482,53 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
     $('#fbrand').innerHTML = '<option value="">전체</option>' + S.brands.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(D(b).name || b.id) + '</option>'; }).join('');
     $('#fbrand').value = cur;
   }
-  function filtered() {
+  function catKr(c) { var x = KBIntake.CATS.filter(function (y) { return y[0] === c; })[0]; return x ? x[1] : c; }
+  function hasPic(p) { return !!imgUrl(D(p).i); }
+  function filtered(anyCat) {
     var q = $('#q').value.trim().toLowerCase(), fb = $('#fbrand').value, fp = $('#fpub').value;
     return S.products.filter(function (p) {
+      var t = S.trade[p.id] || {};
       if (fb && p.brand_id !== fb) return false;
+      if (!anyCat && S.cat && D(p).c !== S.cat) return false;
       if (fp === 'on' && !p.published) return false;
       if (fp === 'off' && p.published) return false;
-      if (q) { var d = D(p); var hay = [d.n, d.k, d.l, brandName(p.brand_id)].join(' ').toLowerCase(); if (hay.indexOf(q) < 0) return false; }
+      if (fp === 'nopic' && hasPic(p)) return false;
+      if (fp === 'nosupply' && t.supply != null) return false;
+      if (fp === 'nomoq' && t.moq) return false;
+      if (q) { var d = D(p), b = byId(S.brands, p.brand_id); var hay = [d.n, d.k, d.l, brandName(p.brand_id), D(b).kr].join(' ').toLowerCase(); if (hay.indexOf(q) < 0) return false; }
       return true;
     });
   }
+  function money(v, cur) { return v == null ? '–' : cur === 'KRW' ? Number(v).toLocaleString('ko-KR') + '원' : '$' + Number(v).toFixed(2); }
+  function picHtml(key) { var u = imgUrl(key); return u ? '<img alt="" loading="lazy" src="' + esc(u) + '">' : '<span class="noimg">사진 없음</span>'; }
+  function renderHome() {
+    var n = {}; S.products.forEach(function (p) { var x = n[p.brand_id] = n[p.brand_id] || { all: 0, off: 0, nopic: 0, pic: null }; x.all++; if (!p.published) x.off++; if (hasPic(p)) x.pic = x.pic || D(p).i; else x.nopic++; });
+    var card = function (b) {
+      var d = D(b), x = n[b.id] || { all: 0, off: 0, nopic: 0 }, todo = [];
+      if (x.nopic) todo.push('사진 없음 ' + x.nopic); if (x.off) todo.push('비공개 ' + x.off);
+      return '<button class="bcard" type="button" data-brand="' + esc(b.id) + '">' + picHtml(imgUrl(d.thumb) ? d.thumb : x.pic) + '<b>' + esc(d.name || b.id) + '</b><small>' + esc(d.kr || '') + '</small><small>' +
+        (x.all ? '제품 ' + x.all + '개' : '아직 제품 없음') + (b.published ? '' : ' · 브랜드 비공개') + '</small>' + (todo.length ? '<small class="todo">' + todo.join(' · ') + '</small>' : '') + '</button>';
+    };
+    var have = S.brands.filter(function (b) { return n[b.id]; }), none = S.brands.filter(function (b) { return !n[b.id]; });
+    $('#bgrid').innerHTML = (have.length ? '<h2>제품이 있는 브랜드 ' + have.length + '</h2>' + have.map(card).join('') : '') +
+      (none.length ? '<h2>아직 제품을 올리지 않은 브랜드 ' + none.length + '</h2>' + none.map(card).join('') : '');
+  }
+  function renderChips() {
+    var cnt = {}, all = filtered(true); all.forEach(function (p) { var c = D(p).c || ''; cnt[c] = (cnt[c] || 0) + 1; });
+    if (S.cat && !cnt[S.cat]) S.cat = '';
+    var order = KBIntake.CATS.map(function (c) { return c[0]; }), keys = Object.keys(cnt).filter(Boolean).sort(function (a, b) { return (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99); });
+    var one = function (c, label, n) { return '<button type="button" data-cat="' + esc(c) + '" aria-pressed="' + (S.cat === c) + '">' + esc(label) + ' ' + n + '</button>'; };
+    $('#pchips').innerHTML = one('', '전체', all.length) + keys.map(function (c) { return one(c, catKr(c), cnt[c]); }).join('');
+  }
+  function cardHtml(p) {
+    var d = D(p), t = S.trade[p.id] || {};
+    return '<button class="pcard' + (p.published ? '' : ' off') + '" type="button" data-act="edit" data-pid="' + esc(p.id) + '">' + picHtml(d.i) +
+      '<small>' + esc(brandName(p.brand_id)) + (d.c ? ' · ' + esc(catKr(d.c)) : '') + '</small><b>' + esc(d.k || d.n || '(이름 없음)') + '</b><small>' + esc(d.k ? d.n || '' : '') + '</small><small>' + esc(d.v || '') + '</small>' + (p.published ? '' : '<span class="pill">비공개</span>') +
+      '<dl><dt>소비자가</dt><dd>' + money(d.p) + '</dd><dt class="priv">공급가</dt><dd class="priv">' + money(t.supply, t.currency) + '</dd><dt class="priv">마진</dt><dd class="priv">' + marginText(p) + '</dd>' +
+      (t.moq ? '<dt class="priv">MOQ</dt><dd class="priv">' + esc(t.moq) + '</dd>' : '') + '</dl></button>';
+  }
+  function atHome() { return S.view === 'card' && !$('#fbrand').value && !$('#q').value.trim() && $('#fpub').value === 'all' && !S.cat; }
+  function goHome() { $('#fbrand').value = ''; $('#q').value = ''; $('#fpub').value = 'all'; S.cat = ''; S.view = 'card'; S.shown = 150; renderProducts(); }
   function rowHtml(p) {
     var d = D(p), t = S.trade[p.id] || {};
     return '<tr data-id="' + esc(p.id) + '"' + (p.published ? '' : ' class="off"') + '>' +
@@ -428,7 +536,7 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
       '<td>' + esc(brandName(p.brand_id)) + '</td>' +
       '<td><button class="namebtn" data-act="edit" type="button"><b>' + esc(d.n || '(이름 없음)') + '</b><small>' + esc(d.k || '') + '</small></button>' + (p.published ? '' : '<span class="pill">비공개</span>') + '</td>' +
       '<td>' + esc(d.v || '') + '</td>' +
-      '<td><input class="msrp" type="number" step="0.01" min="0" aria-label="MSRP" value="' + esc(d.p == null ? '' : d.p) + '"></td>' +
+      '<td><input class="msrp" type="number" step="0.01" min="0" aria-label="소비자가" value="' + esc(d.p == null ? '' : d.p) + '"></td>' +
       '<td><input class="supply" type="number" step="0.01" min="0" aria-label="공급가" value="' + esc(t.supply == null ? '' : t.supply) + '"> ' +
         '<select class="cur" aria-label="통화"><option' + (t.currency === 'KRW' ? '' : ' selected') + '>USD</option><option' + (t.currency === 'KRW' ? ' selected' : '') + '>KRW</option></select></td>' +
       '<td class="margin">' + marginText(p) + '</td>' +
@@ -436,11 +544,16 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
       '<td><input class="pub" type="checkbox" aria-label="공개"' + (p.published ? ' checked' : '') + '></td></tr>';
   }
   function renderProducts() {
-    var f = filtered(), part = f.slice(0, S.shown);
-    $('#ptable tbody').innerHTML = part.map(rowHtml).join('');
+    renderChips();
+    var home = atHome(), table = S.view === 'table', f = filtered(), part = f.slice(0, S.shown);
+    setHidden($('#phome'), !home); setHidden($('#pchips'), home); setHidden($('#pgrid'), home || table); setHidden($('#ptablebox'), !table); setHidden($('#p-back'), home);
+    $('#v-card').setAttribute('aria-pressed', String(!table)); $('#v-table').setAttribute('aria-pressed', String(table));
+    if (home) renderHome();
+    $('#pgrid').innerHTML = home || table ? '' : part.length ? part.map(cardHtml).join('') : '<p class="empty" style="grid-column:1/-1">조건에 맞는 제품이 없습니다. 검색어나 「모아 보기」를 바꿔 보세요.</p>';
+    $('#ptable tbody').innerHTML = !table ? '' : part.length ? part.map(rowHtml).join('') : '<tr><td colspan="9" class="hint">조건에 맞는 제품이 없습니다.</td></tr>';
     if (!canEdit()) $$('#ptable tbody input').forEach(function (el) { el.disabled = true; });
-    $('#pcount').textContent = '표시 ' + part.length + ' / 전체 ' + S.products.length;
-    setHidden($('#pmore'), f.length <= S.shown);
+    $('#pcount').textContent = home ? '브랜드 ' + S.brands.length + '개' : '제품 ' + f.length + '개' + (part.length < f.length ? ' 중 ' + part.length + '개 표시' : '');
+    setHidden($('#pmore'), home || f.length <= S.shown);
   }
   function refreshRow(id) {
     var p = byId(S.products, id), tr = $('#ptable tr[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
@@ -481,7 +594,7 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
   function closePanels() { setHidden($('#panel'), true); setHidden($('#bpanel'), true); }
   function fillSelect(sel, items, cur) {
     var list = items.slice(); if (cur && list.indexOf(cur) < 0) list.push(cur);
-    sel.innerHTML = list.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('');
+    sel.innerHTML = list.map(function (c) { return '<option value="' + esc(c) + '">' + esc(catKr(c) === c ? c : catKr(c) + ' (' + c + ')') + '</option>'; }).join('');
     sel.value = cur || (list[0] || '');
   }
   function setPrev(img, url) { if (url) { img.src = url; setHidden(img, false); } else { img.removeAttribute('src'); setHidden(img, true); } }
@@ -674,18 +787,22 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
         (u.result ? '<div class="meta">처리 결과: ' + esc(u.result) + '</div>' : '') + '</div>';
     }).join('') : '<p class="hint">아직 올린 자료가 없습니다.</p>';
   }
+  function upNote() {
+    var want = $$('.fills input').filter(function (x) { return x.checked; }).map(function (x) { return x.value; }), memo = txt($('#up-note').value);
+    return [want.length ? '채울 것: ' + want.join(', ') : null, memo].filter(Boolean).join(' / ') || null;
+  }
   function doUpload() {
     var brand = $('#up-brand').value.trim(), files = Array.prototype.slice.call($('#up-files').files);
     if (!brand) return toast('브랜드 이름을 적어 주세요', true);
     if (!files.length) return toast('파일을 골라 주세요', true);
     var b = $('#up-go'); b.disabled = true; var row;
-    S.be.insert('uploads', { brand: brand, note: txt($('#up-note').value) }).then(function (r) {
+    S.be.insert('uploads', { brand: brand, note: upNote() }).then(function (r) {
       row = r;
       return files.reduce(function (pr, f, i) { return pr.then(function (acc) { return S.be.uploadInbox(row.id, f, i).then(function (o) { acc.push(o); return acc; }); }); }, Promise.resolve([]));
     }).then(function (fl) {
       return S.be.update('uploads', { id: row.id }, { files: fl }).then(function (rows) { row.files = fl; if (rows && rows[0]) row = rows[0]; S.uploads.push(row); });
     }).then(function () {
-      toast('올렸습니다'); $('#up-brand').value = ''; $('#up-note').value = ''; $('#up-files').value = ''; renderUploads();
+      toast('올렸습니다. 다음은 Claude에게 처리를 요청할 차례입니다'); $('#up-brand').value = ''; $('#up-note').value = ''; $('#up-files').value = ''; renderUploads();
     }).catch(fail).then(function () { b.disabled = false; });
   }
   function onUploadClick(e) {
@@ -844,6 +961,12 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
     $('#logout').addEventListener('click', logout); $('#noauth-out').addEventListener('click', logout);
     $$('nav.tabs button').forEach(function (b) { b.addEventListener('click', function () { selectTab(b.dataset.tab); }); });
     var re = function () { S.shown = 150; renderProducts(); };
+    var view = function (v) { S.view = v; re(); };
+    $('#v-card').addEventListener('click', function () { view('card'); }); $('#v-table').addEventListener('click', function () { view('table'); });
+    $('#p-back').addEventListener('click', goHome);
+    $('#bgrid').addEventListener('click', function (e) { var b = e.target.closest('[data-brand]'); if (b) { $('#fbrand').value = b.dataset.brand; re(); window.scrollTo(0, 0); } });
+    $('#pchips').addEventListener('click', function (e) { var b = e.target.closest('[data-cat]'); if (b) { S.cat = b.dataset.cat; re(); } });
+    $('#pgrid').addEventListener('click', function (e) { var b = e.target.closest('[data-pid]'); if (b) openProduct(b.dataset.pid); });
     $('#q').addEventListener('input', re); $('#fbrand').addEventListener('change', re); $('#fpub').addEventListener('change', re);
     $('#pmore').addEventListener('click', function () { S.shown += 150; renderProducts(); });
     $('#new-product').addEventListener('click', function () { openProduct(null); });
