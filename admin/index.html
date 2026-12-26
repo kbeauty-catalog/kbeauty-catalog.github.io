@@ -27,6 +27,11 @@ h2{font-size:15px;margin:0 0 10px}
 .field input,.field select,.field textarea{width:100%;border:1px solid var(--line2);border-radius:8px;padding:7px 9px;background:#fff}
 .field textarea{min-height:70px;resize:vertical}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#lg-google{width:100%;display:flex;justify-content:center;align-items:center;gap:10px;min-height:44px;margin:12px 0}#lg-google[hidden]{display:none}
+#lg-pwbox summary{cursor:pointer;font-size:14px;color:var(--muted);padding:8px 0}#lg-pwbox.only summary{display:none}
+.no-trade #ptable th:nth-child(6),.no-trade #ptable td:nth-child(6),.no-trade #ptable th:nth-child(7),.no-trade #ptable td:nth-child(7),.no-trade #ptable th:nth-child(8),.no-trade #ptable td:nth-child(8),.no-trade .priv{display:none}
+.read-only #new-product,.read-only #new-brand,.read-only #pf-save,.read-only #bf-save,.read-only #pf-img,.read-only #bf-thumb,.read-only [data-act^="ball"]{display:none}
+#stlist td{vertical-align:middle}#st-form .row2{align-items:end}
 #login,#notconf,#noauth{max-width:360px;margin:12vh auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px}
 #notconf{max-width:480px}
 dialog#pwdlg{border:1px solid var(--line);border-radius:16px;padding:22px;max-width:360px;width:calc(100% - 32px)}
@@ -98,15 +103,20 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
 
 <section id="login" hidden>
   <h1>카탈로그 관리 로그인</h1>
-  <p class="hint">두 대표 계정으로만 들어올 수 있습니다.</p>
-  <label class="field"><span>이메일</span><input id="lg-email" type="email" autocomplete="username"></label>
-  <label class="field"><span>비밀번호</span><input id="lg-pw" type="password" autocomplete="current-password"></label>
+  <p class="hint">등록된 계정으로만 들어올 수 있습니다.</p>
+  <button id="lg-google" class="btn" type="button" hidden><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>구글로 로그인</span></button>
   <div id="lg-msg" role="alert"></div>
-  <button id="lg-go" class="btn pri" type="button">로그인</button>
+  <details id="lg-pwbox" open>
+    <summary>비밀번호로 로그인</summary>
+    <label class="field"><span>이메일</span><input id="lg-email" type="email" autocomplete="username"></label>
+    <label class="field"><span>비밀번호</span><input id="lg-pw" type="password" autocomplete="current-password"></label>
+    <button id="lg-go" class="btn pri" type="button">로그인</button>
+  </details>
 </section>
 
 <section id="noauth" hidden>
   <p>이 계정은 권한이 없습니다</p>
+  <p class="hint"><span id="noauth-who"></span> 대표에게 등록을 요청하거나 다른 계정으로 로그인해 주세요.</p>
   <button id="noauth-out" class="btn" type="button">로그아웃</button>
 </section>
 
@@ -124,6 +134,7 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
     <button role="tab" data-tab="products" aria-selected="true" type="button">제품</button>
     <button role="tab" data-tab="brands" aria-selected="false" type="button">브랜드</button>
     <button role="tab" data-tab="uploads" aria-selected="false" type="button">자료 올리기</button>
+    <button role="tab" data-tab="staff" aria-selected="false" type="button">직원 관리</button>
   </nav>
   <main>
     <div id="tab-products" role="tabpanel">
@@ -175,6 +186,26 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
       <h2>올린 자료</h2>
       <div id="uplist"></div>
     </div>
+
+    <div id="tab-staff" role="tabpanel" hidden>
+      <div class="card">
+        <h2>직원 등록</h2>
+        <p class="hint">Supabase에서 그 사람의 이메일로 계정을 먼저 만든 뒤 여기서 등급을 정합니다.</p>
+        <form id="st-form" novalidate>
+          <label class="field"><span>구글 계정 이메일</span><input id="st-email" type="email" autocomplete="off"></label>
+          <div class="row2">
+            <label class="field"><span>이름</span><input id="st-name" type="text" autocomplete="off"></label>
+            <label class="field"><span>등급</span><select id="st-role"><option value="editor">편집자</option><option value="viewer">보기 전용</option><option value="owner">대표</option></select></label>
+          </div>
+          <button id="st-add" class="btn pri" type="submit">등록</button>
+        </form>
+      </div>
+      <div class="tw"><table id="stlist" style="min-width:680px">
+        <thead><tr><th>이름</th><th>이메일</th><th>등급</th><th>사용</th><th>마지막 로그인</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="hint">대표: 전부 · 편집자: 제품과 브랜드 추가·수정(공급가와 MOQ는 안 보임) · 보기 전용: 보기만(공급가와 MOQ는 안 보임)</p>
+    </div>
   </main>
 
   <aside id="panel" class="drawer" role="dialog" aria-labelledby="pf-title" hidden>
@@ -197,7 +228,7 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
         <input id="pf-img" type="file" accept="image/*" aria-label="제품 사진 파일">
       </div>
     </div>
-    <div class="sec priv"><h3><span aria-hidden="true">🔒</span> 거래 정보 (두 대표만)</h3>
+    <div class="sec priv"><h3><span aria-hidden="true">🔒</span> 거래 정보 (대표만)</h3>
       <div class="row2">
         <label class="field"><span>공급가</span><input id="pf-supply" type="number" step="0.01" min="0"></label>
         <label class="field"><span>통화</span><select id="pf-cur"><option>USD</option><option>KRW</option></select></label>
@@ -230,7 +261,7 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
         <input id="bf-thumb" type="file" accept="image/*" aria-label="브랜드 사진 파일">
       </div>
     </div>
-    <div class="sec priv"><h3><span aria-hidden="true">🔒</span> 거래 조건 (두 대표만)</h3>
+    <div class="sec priv"><h3><span aria-hidden="true">🔒</span> 거래 조건 (대표만)</h3>
       <label class="field"><span>거래 조건</span><textarea id="bf-terms"></textarea></label>
       <label class="field"><span>메모</span><textarea id="bf-memo"></textarea></label>
     </div>
@@ -266,7 +297,11 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
     pii_blocked: '개인정보(전화·계좌·주민번호 등)는 적을 수 없습니다',
     permission_denied: '권한이 없습니다',
     auth_expired: '다시 로그인해 주세요',
-    weak_password: '비밀번호가 너무 쉽습니다. 더 길게 적어 주세요'
+    weak_password: '비밀번호가 너무 쉽습니다. 더 길게 적어 주세요',
+    same_password: '지금 쓰는 비밀번호와 같습니다. 다른 비밀번호를 적어 주세요',
+    no_account: '아직 만들지 않은 계정입니다. Supabase에서 이 이메일로 계정을 먼저 만들어 주세요',
+    self_change: '본인의 등급은 바꿀 수 없습니다. 다른 대표에게 부탁해 주세요',
+    name_required: '이름을 적어 주세요'
   };
 
   /* ---------- 공통 ---------- */
@@ -306,7 +341,7 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
   }
   function renderSync() {
     var n = 0; Object.keys(S.trade).forEach(function (k) { if (S.trade[k].supply != null) n++; });
-    $('#sync').textContent = '브랜드 ' + S.brands.length + ' · 제품 ' + S.products.length + ' · 공급가 ' + n;
+    $('#sync').textContent = '브랜드 ' + S.brands.length + ' · 제품 ' + S.products.length + (S.role === 'owner' ? ' · 공급가 ' + n : '');
   }
   function marginText(p) {
     var t = S.trade[p.id], m = D(p).p;
@@ -315,7 +350,23 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
   }
 
   /* ---------- 로그인 ---------- */
-  function showLogin(msg) { setHidden($('#app'), true); setHidden($('#noauth'), true); setHidden($('#login'), false); $('#lg-msg').textContent = msg || ''; }
+  function showLogin(msg) { setHidden($('#app'), true); setHidden($('#noauth'), true); setHidden($('#login'), false); $('#lg-msg').textContent = msg || '';
+    var g = !!(S.be && S.be.canGoogle); setHidden($('#lg-google'), !g); $('#lg-pwbox').className = g ? '' : 'only'; $('#lg-pwbox').open = !g;
+  }
+  // 구글에서 돌아올 때 붙는 오류를 우리말로 바꾸고 주소에서 지운다
+  function takeAuthError() {
+    var q = new URLSearchParams(location.hash.replace(/^#/, '')), s = new URLSearchParams(location.search);
+    var code = q.get('error_code') || s.get('error_code'), e = q.get('error') || s.get('error'), d = q.get('error_description') || s.get('error_description') || '';
+    if (!e && !code) return '';
+    history.replaceState(null, '', location.pathname);
+    if (code === 'signup_disabled' || /signups? not allowed/i.test(d)) return '등록되지 않은 구글 계정입니다. 대표에게 등록을 요청하거나 다른 계정을 골라 주세요';
+    if (e === 'access_denied') return '구글 로그인을 취소했습니다';
+    return '구글로 로그인하지 못했습니다. 다시 해 보고 계속되면 대표에게 알려 주세요';
+  }
+  function doGoogle() {
+    var b = $('#lg-google'); b.disabled = true; $('#lg-msg').textContent = '';
+    S.be.signInGoogle().catch(function (e) { b.disabled = false; $('#lg-msg').textContent = '구글 화면을 열지 못했습니다: ' + ((e && e.message) || e); });
+  }
   function doLogin() {
     var b = $('#lg-go'); b.disabled = true; $('#lg-msg').textContent = '';
     S.be.signIn($('#lg-email').value.trim(), $('#lg-pw').value).then(enter).catch(function (e) {
@@ -326,19 +377,31 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
     S.user = user;
     return S.be.profile(user.id).then(function (p) {
       S.prof = p; setHidden($('#login'), true);
-      if (!p || p.active === false) { setHidden($('#noauth'), false); return; }
+      if (!p || p.active === false) { $('#noauth-who').textContent = user.email ? user.email + '은 등록되지 않았습니다.' : ''; setHidden($('#noauth'), false); return; }
+      applyRole(p.role === 'partner' ? 'owner' : p.role);   // partner: 권한 3단계로 옮기기 전 원장
       return Promise.all(KBDB.TABLES.map(function (t) { return S.be.list(t); })).then(function (d) {
         indexAll(d); $('#who').textContent = p.name || user.email;
         setHidden($('#app'), false); renderAll();
       });
     });
   }
+  // 화면은 등급에 맞는 것만 보여 준다. 실제 차단은 DB 규칙(schema.sql)이 한다
+  function applyRole(r) {
+    S.role = r;
+    $('#app').classList.toggle('no-trade', r !== 'owner'); $('#app').classList.toggle('read-only', r !== 'owner' && r !== 'editor');
+    $$('nav.tabs button').forEach(function (b) { if (b.dataset.tab === 'uploads' || b.dataset.tab === 'staff') setHidden(b, r !== 'owner'); });
+    var ro = $('#app').classList.contains('read-only');
+    $$('#panel input,#panel select,#panel textarea,#bpanel input,#bpanel select,#bpanel textarea').forEach(function (el) { el.disabled = ro; });
+    selectTab('products');
+  }
+  function canEdit() { return S.role === 'owner' || S.role === 'editor'; }
   function logout() { S.be.signOut().then(function () { closePanels(); showLogin(''); $('#lg-pw').value = ''; }); }
 
   /* ---------- 탭 ---------- */
   function selectTab(name) {
     $$('nav.tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'); });
-    ['products', 'brands', 'uploads'].forEach(function (t) { setHidden($('#tab-' + t), t !== name); });
+    ['products', 'brands', 'uploads', 'staff'].forEach(function (t) { setHidden($('#tab-' + t), t !== name); });
+    if (name === 'staff') loadStaff();
   }
   function renderAll() { renderSync(); fillBrandFilter(); fillXlBrands(); renderProducts(); renderBrands(); renderUploads(); }
 
@@ -375,6 +438,7 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
   function renderProducts() {
     var f = filtered(), part = f.slice(0, S.shown);
     $('#ptable tbody').innerHTML = part.map(rowHtml).join('');
+    if (!canEdit()) $$('#ptable tbody input').forEach(function (el) { el.disabled = true; });
     $('#pcount').textContent = '표시 ' + part.length + ' / 전체 ' + S.products.length;
     setHidden($('#pmore'), f.length <= S.shown);
   }
@@ -425,11 +489,11 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
     closePanels();
     var p = id ? byId(S.products, id) : null, d = D(p), t = (p && S.trade[p.id]) || {};
     S.isNew = !p; S.editId = id || null;
-    $('#pf-title').textContent = p ? '제품 수정' : '새 제품';
+    $('#pf-title').textContent = !canEdit() ? '제품 보기' : p ? '제품 수정' : '새 제품';
     var bs = $('#pf-brand');
     bs.innerHTML = S.brands.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(D(b).name || b.id) + '</option>'; }).join('');
     bs.value = p ? p.brand_id : ($('#fbrand').value || (S.brands[0] && S.brands[0].id) || '');
-    bs.disabled = !!p;
+    bs.disabled = !!p || !canEdit();
     $('#pf-n').value = d.n || ''; $('#pf-k').value = d.k || ''; $('#pf-v').value = d.v || '';
     $('#pf-p').value = d.p == null ? '' : d.p; $('#pf-l').value = d.l || '';
     fillSelect($('#pf-c'), catList(), d.c || '');
@@ -519,8 +583,9 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
         '<td>' + (all ? on + ' / ' + all : '<span class="hint">제품 목록 요청형</span>') + '</td>' +
         '<td><input class="bpub" type="checkbox" aria-label="브랜드 공개"' + (b.published ? ' checked' : '') + '></td>' +
         '<td>' + (all ? '<button class="btn sm" data-act="ball-on" type="button">제품 모두 공개</button> <button class="btn sm" data-act="ball-off" type="button">제품 모두 비공개</button>' : '') + '</td>' +
-        '<td><button class="btn sm" data-act="bedit" type="button">수정</button></td></tr>';
+        '<td><button class="btn sm" data-act="bedit" type="button">' + (canEdit() ? '수정' : '보기') + '</button></td></tr>';
     }).join('');
+    if (!canEdit()) $$('#btable tbody input').forEach(function (el) { el.disabled = true; });
   }
   function onBrandClick(e) {
     var tr = e.target.closest('tr[data-brand]'), btn = e.target.closest('[data-act]'); if (!tr || !btn) return;
@@ -546,7 +611,7 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
     closePanels();
     var b = id ? byId(S.brands, id) : null, d = D(b), t = (b && S.btrade[b.id]) || {}, s = d.strengths || [];
     S.editBrand = id || null; S.isNew = !b;
-    $('#bf-title').textContent = b ? '브랜드 수정' : '새 브랜드';
+    $('#bf-title').textContent = !canEdit() ? '브랜드 보기' : b ? '브랜드 수정' : '새 브랜드';
     $('#bf-id').value = b ? b.id : ''; $('#bf-id').disabled = !!b;
     $('#bf-name').value = d.name || ''; $('#bf-kr').value = d.kr || ''; $('#bf-tagline').value = d.tagline || ''; $('#bf-desc').value = d.desc || '';
     $('#bf-str1').value = s[0] || ''; $('#bf-str2').value = s[1] || ''; $('#bf-str3').value = s[2] || '';
@@ -726,9 +791,42 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
       .then(function () { b.disabled = false; XL.plan = null; XL.sheets = null; setHidden(b, true); $('#xl-result').insertAdjacentHTML('afterbegin', '<p><b>' + esc(status === '반영됨' ? '반영 완료' : '중간에 멈춤') + '</b> · ' + esc(result || '') + '</p>'); });
   }
 
+  /* ---------- 직원 관리(대표만) ---------- */
+  var ROLES = { owner: '대표', editor: '편집자', viewer: '보기 전용' };
+  function loadStaff() {
+    var tb = $('#stlist tbody');
+    return S.be.staffList().then(function (rows) {
+      S.staff = rows || [];
+      tb.innerHTML = S.staff.map(function (r) {
+        var me = r.id === S.user.id, dis = me ? ' disabled' : '';
+        return '<tr data-staff="' + esc(r.id) + '"' + (r.active ? '' : ' class="off"') + '><td><b>' + esc(r.name) + '</b>' + (me ? ' <span class="hint">본인</span>' : '') + '</td><td>' + esc(r.email) + '</td>' +
+          '<td><select class="st-role" aria-label="등급"' + dis + '>' + Object.keys(ROLES).map(function (k) { return '<option value="' + k + '"' + (k === r.role ? ' selected' : '') + '>' + ROLES[k] + '</option>'; }).join('') + '</select></td>' +
+          '<td><input class="st-on" type="checkbox" aria-label="사용"' + (r.active ? ' checked' : '') + dis + '></td>' +
+          '<td>' + (r.last_sign_in_at ? esc(new Date(r.last_sign_in_at).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })) : '<span class="hint">아직 없음</span>') + '</td></tr>';
+      }).join('');
+    }).catch(function (e) { tb.innerHTML = '<tr><td colspan="5" class="hint">직원 목록을 불러오지 못했습니다. Supabase에 새 권한 설정을 넣었는지 확인해 주세요.</td></tr>'; });
+  }
+  function onStaffChange(e) {
+    var tr = e.target.closest('tr[data-staff]'), r = tr && byId(S.staff, tr.dataset.staff); if (!r) return;
+    var role = $('.st-role', tr).value, on = $('.st-on', tr).checked;
+    if (role === 'owner' && r.role !== 'owner' && !confirm(r.name + '님을 대표로 바꾸면 공급가와 직원 관리까지 모두 열립니다. 계속할까요?')) return loadStaff();
+    $$('input,select', tr).forEach(function (x) { x.disabled = true; });
+    S.be.staffSave({ email: r.email, name: r.name, role: role, active: on }).then(function () { toast('저장했습니다'); }).catch(fail).then(loadStaff);
+  }
+  function addStaff(e) {
+    e.preventDefault();
+    var b = $('#st-add'), s = { email: $('#st-email').value.trim(), name: $('#st-name').value.trim(), role: $('#st-role').value, active: true };
+    if (!s.email || !s.name) return toast('이메일과 이름을 적어 주세요', true);
+    if ((S.staff || []).some(function (r) { return r.email.toLowerCase() === s.email.toLowerCase(); })) return toast('이미 등록된 사람입니다. 아래 목록에서 바꿔 주세요', true);
+    if (s.role === 'owner' && !confirm(s.name + '님을 대표로 등록하면 공급가와 직원 관리까지 모두 열립니다. 계속할까요?')) return;
+    b.disabled = true;
+    S.be.staffSave(s).then(function () { toast('등록했습니다'); $('#st-form').reset(); return loadStaff(); }).catch(fail).then(function () { b.disabled = false; });
+  }
+
   /* ---------- 시작 ---------- */
   function bind() {
-    $('#lg-go').addEventListener('click', doLogin);
+    $('#lg-go').addEventListener('click', doLogin); $('#lg-google').addEventListener('click', doGoogle);
+    $('#stlist').addEventListener('change', onStaffChange); $('#st-form').addEventListener('submit', addStaff);
     ['#lg-email', '#lg-pw'].forEach(function (s) { $(s).addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); }); });
     // 비밀번호 바꾸기: 처음 받은 임시 비밀번호를 본인이 바꾼다
     $('#pwbtn').addEventListener('click', function () { $('#pw-new').value = ''; $('#pw-new2').value = ''; $('#pw-msg').textContent = ''; $('#pwdlg').showModal(); $('#pw-new').focus(); });
@@ -772,9 +870,10 @@ td.margin{font-variant-numeric:tabular-nums;white-space:nowrap}
 
   bind();
   if (!KBDB.configured()) { setHidden($('#notconf'), false); return; }
+  var authMsg = takeAuthError();
   KBDB.connect().then(function (be) {
     S.be = be;
-    return be.session().then(function (u) { if (u) return enter(u); showLogin(''); });
+    return be.session().then(function (u) { if (u) return enter(u); showLogin(authMsg); });
   }).catch(function (e) { showLogin(ERR[e && e.code] || ('연결하지 못했습니다: ' + ((e && e.message) || e))); });
 })();
 </script>

@@ -21,6 +21,10 @@
      uploadInbox(uploadId, file, index) → Promise<{path,name,size}>   비공개 자료함(inbox)
      inboxUrl(path)              → Promise<string>   1시간짜리 내려받기 주소
      changePassword(newPw)       → Promise           로그인한 본인의 비밀번호 바꾸기
+     canGoogle                   → boolean           구글 로그인을 쓰는지(config.js googleLogin)
+     signInGoogle()              → Promise           구글 화면으로 이동. 돌아오면 session()에 사람이 들어 있다
+     staffList()                 → Promise<{id,name,email,role,active,last_sign_in_at}[]>   대표만
+     staffSave({email,name,role,active}) → Promise   대표만. 오류 no_account · self_change
    오류 code: login_failed · permission_denied · trade_blocked(공개 칸에 거래 조건) · pii_blocked · auth_expired · not_configured · bad_key · db_error
 */
 (function () {
@@ -31,8 +35,9 @@
   function err(code, message) { var e = new Error(message || code); e.code = code; return e; }
   function mapError(e) {
     if (!e) return err('db_error');
-    if (e.code && /^(login_failed|permission_denied|trade_blocked|pii_blocked|auth_expired|not_configured|bad_key|weak_password)$/.test(e.code)) return e;
+    if (e.code && /^(login_failed|permission_denied|trade_blocked|pii_blocked|auth_expired|not_configured|bad_key|weak_password|same_password|no_account|self_change|name_required)$/.test(e.code)) return e;
     var m = String(e.message || e.details || e.hint || e);
+    var own = m.match(/\b(no_account|self_change|name_required)\b/); if (own) return err(own[1], m);
     if (/trade_blocked/.test(m)) return err('trade_blocked', m.replace(/^.*trade_blocked:\s*/, ''));
     if (/pii_blocked/.test(m)) return err('pii_blocked', m.replace(/^.*pii_blocked:\s*/, ''));
     if (e.code === '42501' || /row-level security|permission denied|not_found_or_denied/i.test(m)) return err('permission_denied', m);
@@ -53,12 +58,13 @@
   }
 
   /* ───────── Supabase 백엔드 ───────── */
-  function supabaseBackend(sb, url) {
+  function supabaseBackend(sb, url, canGoogle) {
     var pubBase = url.replace(/\/+$/, '') + '/storage/v1/object/public/';
     function one(r) { if (r.error) throw mapError(r.error); return r.data; }
     function applyMatch(qb, match) { Object.keys(match).forEach(function (k) { qb = qb.eq(k, match[k]); }); return qb; }
     return {
       kind: 'supabase',
+      canGoogle: !!canGoogle,
       session: function () { return sb.auth.getSession().then(function (r) { var u = r.data && r.data.session && r.data.session.user; return u ? { id: u.id, email: u.email } : null; }); },
       signIn: function (email, pw) {
         return sb.auth.signInWithPassword({ email: email, password: pw }).then(function (r) {
@@ -109,8 +115,18 @@
           .then(function (r) { if (r.error) throw mapError(r.error); return { path: 'inbox/' + name, name: file.name, size: file.size }; });
       },
       changePassword: function (pw) {
-        return sb.auth.updateUser({ password: pw }).then(function (r) { if (r.error) throw err(/weak|short|least/i.test(r.error.message) ? 'weak_password' : 'db_error', r.error.message); });
+        return sb.auth.updateUser({ password: pw }).then(function (r) {
+          if (!r.error) return;
+          var m = r.error.message;
+          throw err(/different from the old/i.test(m) ? 'same_password' : /weak|short|least/i.test(m) ? 'weak_password' : 'db_error', m);
+        });
       },
+      signInGoogle: function () {
+        return sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } })
+          .then(function (r) { if (r.error) throw err('db_error', r.error.message); });
+      },
+      staffList: function () { return sb.rpc('kb_staff_list').then(one); },
+      staffSave: function (s) { return sb.rpc('kb_staff_save', { p_email: s.email, p_name: s.name, p_role: s.role, p_active: s.active }).then(one); },
       inboxUrl: function (path) {
         return sb.storage.from('inbox').createSignedUrl(String(path).replace(/^inbox\//, ''), 3600)
           .then(function (r) { if (r.error) throw mapError(r.error); return r.data.signedUrl; });
@@ -137,7 +153,7 @@
         s.onload = res; s.onerror = function () { rej(err('db_error', 'Supabase 라이브러리를 불러오지 못했습니다')); };
         document.head.appendChild(s);
       }).then(function () {
-        return supabaseBackend(window.supabase.createClient(c.supabaseUrl, c.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } }), c.supabaseUrl);
+        return supabaseBackend(window.supabase.createClient(c.supabaseUrl, c.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } }), c.supabaseUrl, c.googleLogin === true);
       });
     }
   };
